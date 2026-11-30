@@ -1,0 +1,36 @@
+\chapter{Considerações Finais} \label{consideracoes}
+
+Esta monografia investigou se as \textit{features} identificadas como mais importantes para as predições de um modelo de classificação são as mesmas para outros modelos treinados sobre os mesmos dados. Para isso, cinco modelos de classes de hipótese distintas foram treinados em \resNBases{} bases tabulares, explicados por SHAP e por LIME, e seus \textit{rankings} de importância foram comparados por métricas de concordância, sob controle de desempenho preditivo e de fidelidade das explicações.
+
+\section{Conclusão} \label{conclusao}
+
+A resposta à pergunta de pesquisa é, em geral, negativa: as \textit{features} mais importantes para um modelo não são, necessariamente, as mesmas para outro modelo igualmente bom treinado nos mesmos dados. A concordância depende sobretudo da classe de hipótese. Modelos de árvores concordam entre si (Spearman médio de \resHDoisSHAPIntra{} com SHAP), enquanto modelos de classes diferentes concordam bem menos (\resHDoisSHAPEntre{}), e a diferença é estatisticamente significativa. XGBoost e LightGBM, dois modelos do mesmo paradigma, produzem \textit{rankings} quase idênticos; a Regressão Logística e o Perceptron são os que mais divergem dos modelos de árvores.
+
+Para um mesmo modelo, SHAP e LIME concordam de forma moderada no \textit{ranking} completo, mas raramente coincidem nas cinco \textit{features} mais importantes. Essa divergência é muito maior em bases com \textit{features} categóricas, nas quais a fidelidade do LIME também cai, o que indica que parte do desacordo entre explicadores decorre de como o LIME trata essas \textit{features}. Já a hipótese de que a concordância entre modelos diminui com a correlação entre \textit{features} não foi confirmada com a medida de correlação adotada.
+
+Do ponto de vista prático, o estudo recomenda que um \textit{ranking} de importância não seja interpretado como propriedade dos dados sem antes ser comparado com o de um modelo de outra família, e que a fidelidade das explicações do LIME seja verificada antes do uso. Do ponto de vista metodológico, mostra que o controle de desempenho e o filtro de fidelidade são etapas necessárias: sem eles, divergências causadas por modelos mal ajustados ou por explicações infiéis seriam confundidas com divergências entre classes de hipótese.
+
+\section{Limitações} \label{sec:limitacoes}
+
+Os resultados devem ser lidos à luz das seguintes limitações:
+
+\begin{itemize}
+   \item \textbf{Espaço de saída do SHAP.} As variantes do SHAP explicam saídas em espaços diferentes (log-chance no XGBoost, no LightGBM e na Regressão Logística; probabilidade no Random Forest e no Perceptron). Isso não altera a definição do \textit{ranking} dentro de um modelo, mas pode afetar a comparação de magnitudes entre modelos;
+   \item \textbf{LIME com \textit{features} categóricas.} Sem discretização, o LIME perturba as colunas do \textit{one-hot encoding} como se fossem contínuas, o que reduziu sua fidelidade em bases com muitas \textit{features} categóricas. O filtro de fidelidade descarta essas explicações, mas também reduz o número de comparações disponíveis nessas bases;
+   \item \textbf{Amostra de instâncias.} A importância global foi estimada sobre 100 instâncias do conjunto de teste por base, e bases grandes foram subamostradas para 20.000 instâncias;
+   \item \textbf{Busca de hiperparâmetros.} As grades de busca são pequenas por desenho. O critério de desempenho comparável controla diferenças de qualidade entre modelos, mas modelos com hiperparâmetros mais refinados poderiam produzir \textit{rankings} diferentes;
+   \item \textbf{Calibração.} As saídas dos modelos não foram calibradas, e as explicações referem-se aos modelos tal como treinados;
+   \item \textbf{Métricas de estabilidade sob colinearidade.} As métricas NMR e MIP propostas por \citeonline{Salih2024} não foram implementadas; a relação com a colinearidade foi avaliada pela correlação entre a concordância e a correlação média entre \textit{features} de cada base.
+\end{itemize}
+
+\section{Trabalhos Futuros} \label{trabalhosFuturos}
+
+A partir dos resultados e das limitações, identificam-se as seguintes direções:
+
+\begin{itemize}
+   \item tratar as \textit{features} categóricas no LIME de forma nativa, perturbando categorias em vez de colunas binárias, e verificar se a fidelidade e a concordância com o SHAP aumentam;
+   \item implementar as métricas NMR e MIP de \citeonline{Salih2024} e avaliar se a correção para colinearidade aumenta a concordância entre modelos;
+   \item incluir outros explicadores, como a importância por permutação e métodos cientes de correlação, como o ExCIR \cite{Sengupta2025};
+   \item repetir o estudo em um domínio específico, com muitas bases de um mesmo problema, para separar o efeito da estrutura dos dados do efeito do domínio;
+   \item avaliar, com usuários, se a divergência entre \textit{rankings} afeta as decisões tomadas a partir das explicações, retomando a pergunta sobre a quem a explicação se destina.
+\end{itemize}

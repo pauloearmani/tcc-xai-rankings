@@ -1,0 +1,11 @@
+# Pipeline da Monografia II (pipeline/*.py)
+numpy>=1.26
+pandas>=2.0
+scipy>=1.11
+scikit-learn>=1.4
+matplotlib>=3.8
+shap>=0.46
+lime==0.2.0.1
+xgboost>=2.0
+lightgbm>=4.0
+openml

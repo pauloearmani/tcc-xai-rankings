@@ -1,0 +1,147 @@
+\chapter{Materiais e Métodos} \label{desenvolvimento}
+
+Este capítulo descreve os materiais e os procedimentos adotados para responder à pergunta de pesquisa: as \textit{features} mais importantes para as predições de um modelo de classificação são as mesmas para outros modelos, considerando os mesmos conjuntos de dados? Trata-se de uma pesquisa experimental e quantitativa, conduzida por meio de experimentos computacionais controlados e reprodutíveis sobre conjuntos de dados públicos. A estratégia consiste em treinar diversos modelos de classificação sobre diversas bases tabulares, gerar explicações de importância de \textit{features} para cada par modelo e base, verificar a qualidade dessas explicações e medir a concordância entre os \textit{rankings} de importância resultantes. Os conceitos teóricos que fundamentam cada etapa (modelos, SHAP, LIME e métricas) foram definidos no Capítulo~\ref{RevisaoBibliografica}; aqui especifica-se como foram operacionalizados.
+
+\section{Visão Geral do Pipeline Experimental} \label{sec:pipeline}
+
+O experimento foi organizado como um \textit{pipeline} reprodutível, executado de forma idêntica para cada conjunto de dados. As etapas são as seguintes:
+
+\begin{itemize}
+   \item \textbf{Seleção e preparação dos dados.} Obtenção das bases, pré-processamento padronizado e particionamento em treino, validação e teste;
+   \item \textbf{Treinamento dos modelos.} Treinamento de cada modelo sobre o conjunto de treino, com seleção de hiperparâmetros no conjunto de validação;
+   \item \textbf{Controle de desempenho.} Verificação de que os modelos atingem desempenho preditivo comparável no conjunto de teste, requisito para que divergências de importância não sejam atribuíveis a diferenças de qualidade preditiva;
+   \item \textbf{Geração das explicações.} Cálculo das atribuições de importância por SHAP e por LIME para cada modelo e, na Regressão Logística, do \textit{ranking} pela amplitude dos coeficientes;
+   \item \textbf{Avaliação da qualidade das explicações.} Aferição da fidelidade de cada explicação ao modelo que ela explica, com exclusão das explicações não confiáveis;
+   \item \textbf{Comparação dos \textit{rankings}.} Cálculo das métricas de concordância ao longo dos dois eixos de comparação definidos na Seção~\ref{sec:eixos};
+   \item \textbf{Análise.} Agregação dos resultados entre bases e relação da concordância com características estruturais das bases.
+\end{itemize}
+
+A implementação foi feita em Python, com as bibliotecas scikit-learn (Regressão Logística, Random Forest, Perceptron de Múltiplas Camadas, pré-processamento e métricas), XGBoost e LightGBM, SHAP e LIME (explicações) e SciPy (coeficientes de correlação entre \textit{rankings}). Os experimentos foram executados com Python 3.9 e as versões scikit-learn 1.6.1, XGBoost 2.1.4, LightGBM 4.6.0, SHAP 0.49.1, LIME 0.2.0.1, NumPy 2.0.2, pandas 2.3.3 e SciPy 1.13.1. O código armazena em disco o resultado de cada combinação de base, modelo e semente, o que permite interromper e retomar a execução e acrescentar bases sem refazer as anteriores.
+
+Para dimensionar a variabilidade dos resultados, cada experimento foi repetido com cinco sementes (\textit{seeds}). A repetição atinge duas fontes de aleatoriedade: (i) os modelos não determinísticos, isto é, Random Forest, XGBoost e LightGBM (amostragem de instâncias e de \textit{features}) e o Perceptron de Múltiplas Camadas (inicialização dos pesos); e (ii) os explicadores estocásticos, LIME e KernelSHAP, cuja vizinhança ou coalizões são sorteadas. A Regressão Logística é determinística e foi treinada uma única vez por base, mas o LIME aplicado a ela foi executado com as cinco sementes. A divisão dos dados e a busca de hiperparâmetros usam uma semente fixa, de modo que as cinco repetições diferem apenas pelas fontes de aleatoriedade listadas.
+
+\section{Conjuntos de Dados} \label{sec:dados}
+
+As bases foram obtidas do repositório OpenML, que reúne e padroniza conjuntos de dados públicos de aprendizado de máquina, incluindo bases originalmente publicadas no UCI Machine Learning Repository. A seleção parte da relação preliminar definida na Monografia I e é ampliada com o OpenML-CC18, um conjunto de referência de bases de classificação curado pela comunidade do OpenML segundo critérios publicados \cite{Bischl2021}. Do OpenML-CC18 foram usadas as bases com até 60 \textit{features}, limite imposto pelo custo do KernelSHAP, cujo número de avaliações do modelo cresce com o número de colunas. Usar um conjunto de referência externo evita que a escolha das bases seja feita sob medida para o estudo. Os critérios gerais de seleção são:
+
+\begin{itemize}
+   \item \textbf{Tarefa.} Classificação supervisionada sobre dados tabulares, sem imagem, texto ou séries temporais, de modo a manter comparável o conceito de \textit{feature} entre as bases;
+   \item \textbf{Diversidade estrutural.} Bases com diferentes números de instâncias e de \textit{features}, diferentes proporções entre \textit{features} numéricas e categóricas e diferentes níveis de correlação entre \textit{features};
+   \item \textbf{Disponibilidade.} Acesso público e licença compatível com uso acadêmico, garantindo a reprodutibilidade.
+\end{itemize}
+
+A heterogeneidade entre bases (escalas, unidades e domínios diferentes) não é tratada como ruído, mas como variável de análise. Para cada base são registrados o número de instâncias, o número de \textit{features} (numéricas e categóricas), o número de classes, a proporção da classe minoritária, a razão entre instâncias e \textit{features} e a correlação de Pearson absoluta média e máxima entre as \textit{features} numéricas, calculada no conjunto de treino. Essas características são usadas na Seção~\ref{sec:analise} para verificar se a concordância entre \textit{rankings} depende da estrutura da base, em particular da colinearidade, que a literatura aponta como fator que afeta as atribuições de importância \cite{AasJullumLoland2021,Salih2024}. A relação final de bases e suas características é apresentada no Capítulo~\ref{resultado}.
+
+Bases com mais de 20.000 instâncias foram reduzidas a uma subamostra estratificada de 20.000 instâncias, preservando a proporção das classes. Essa redução limita o custo de treinamento sem alterar a natureza do problema estudado. \textit{Features} constantes foram descartadas, por não carregarem informação.
+
+\section{Pré-processamento e Particionamento} \label{sec:preproc}
+
+Um protocolo único de pré-processamento foi aplicado a todas as bases, para que diferenças nos resultados decorram dos modelos e dos explicadores, e não de tratamentos heterogêneos dos dados:
+
+\begin{itemize}
+   \item \textbf{\textit{Features} numéricas.} Valores ausentes imputados pela mediana e padronização por \textit{z-score};
+   \item \textbf{\textit{Features} categóricas.} Valores ausentes imputados pela moda e codificação por \textit{one-hot encoding}.
+\end{itemize}
+
+As estatísticas de imputação e de padronização são estimadas apenas no conjunto de treino. A mesma matriz pré-processada é fornecida a todos os modelos. A padronização é necessária para a Regressão Logística e para o Perceptron de Múltiplas Camadas e não altera os modelos baseados em árvores, cujas divisões dependem apenas da ordem dos valores; usar a mesma matriz garante que SHAP e LIME operem sobre exatamente as mesmas colunas em todos os modelos.
+
+Como o \textit{one-hot encoding} decompõe uma \textit{feature} categórica em várias colunas binárias, os \textit{rankings} são calculados no nível da \textit{feature} original. A atribuição de uma \textit{feature} categórica em uma instância é a soma das atribuições de suas colunas. No SHAP, essa soma é exata, pela aditividade dos valores de Shapley: ela corresponde à contribuição do grupo de colunas como um único jogador. Conforme observado por \citeonline{AasJullumLoland2021} e \citeonline{Salih2024}, a correlação entre \textit{features} afeta as atribuições; por isso, \textit{features} correlacionadas não são removidas a priori, uma vez que o comportamento dos \textit{rankings} sob correlação é parte do fenômeno investigado.
+
+Cada base é particionada em treino (60\%), validação (20\%) e teste (20\%), por amostragem estratificada. O treino ajusta os parâmetros dos modelos; a validação seleciona hiperparâmetros; o teste é reservado para a avaliação final de desempenho e para a geração das explicações.
+
+\section{Modelos de Classificação} \label{sec:modelos-met}
+
+Foram treinados cinco modelos, escolhidos por representarem classes de hipótese distintas, conforme a Seção~\ref{subsec:modelos}: Regressão Logística (linear), Random Forest (\textit{ensemble} de árvores por \textit{bagging}), XGBoost e LightGBM (\textit{ensembles} de árvores por \textit{gradient boosting}) e Perceptron de Múltiplas Camadas (rede neural). Essa diversidade é central ao estudo, pois a pergunta de pesquisa diz respeito justamente a se modelos de famílias diferentes atribuem importância às mesmas \textit{features}. A Regressão Logística cumpre ainda o papel de referência interpretável, cujos coeficientes fornecem uma medida de importância intrínseca.
+
+Os hiperparâmetros foram selecionados por busca em grade exaustiva: cada combinação da grade é treinada no conjunto de treino e avaliada no conjunto de validação pelo \textit{F1-score} macro, escolhido por ser robusto ao desbalanceamento de classes. As grades, fixadas antes da execução dos experimentos, são deliberadamente pequenas, pois o requisito do estudo é que os modelos sejam competitivos e comparáveis entre si, e não que atinjam o desempenho máximo possível. A Tabela~\ref{tab:grades} apresenta as grades.
+
+\begin{table}[htb]
+\centering
+\caption{Hiperparâmetros testados na busca em grade de cada modelo.}
+\label{tab:grades}
+\begin{tabular}{l l l}
+\hline
+Modelo & Hiperparâmetro & Valores testados \\
+\hline
+LR   & inverso da regularização ($C$) & 0,01; 0,1; 1; 10 \\[3pt]
+RF   & profundidade máxima            & sem limite; 10 \\
+     & mínimo de instâncias por folha & 1; 5 \\[3pt]
+XGB  & profundidade máxima            & 3; 6 \\
+     & taxa de aprendizado            & 0,05; 0,2 \\[3pt]
+LGBM & número máximo de folhas        & 15; 63 \\
+     & taxa de aprendizado            & 0,05; 0,2 \\[3pt]
+MLP  & camadas ocultas (neurônios)    & (64); (64, 32) \\
+     & regularização L2               & $10^{-4}$; $10^{-2}$ \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+Os demais hiperparâmetros foram mantidos fixos em todas as bases: Random Forest, XGBoost e LightGBM com 200 árvores; XGBoost e LightGBM treinando cada árvore com 80\% das instâncias e 80\% das colunas; Regressão Logística com até 5.000 iterações do otimizador; e Perceptron de Múltiplas Camadas com até 2.000 épocas, sem parada antecipada.
+
+No Perceptron de Múltiplas Camadas, a parada antecipada foi desativada após os experimentos preliminares: como ela reserva uma fração do conjunto de treino para monitoramento, em bases pequenas a rede era interrompida cedo demais e ficava sistematicamente abaixo dos demais modelos.
+
+\subsection{Critério de Desempenho Comparável} \label{subsec:criterio-desempenho}
+
+Divergências entre \textit{rankings} só são interpretáveis como diferenças entre classes de hipótese se os modelos comparados forem igualmente bons; caso contrário, um modelo mal ajustado pode simplesmente ter aprendido outra coisa. Por isso, adota-se o seguinte critério, aplicado a cada base com o \textit{F1-score} macro no teste, médio entre as cinco sementes:
+
+\begin{itemize}
+   \item \textbf{Piso.} A base só entra no estudo se ao menos um modelo atingir \textit{F1} macro de 0,60;
+   \item \textbf{Tolerância.} Um modelo só entra na análise de concordância de uma base se seu \textit{F1} macro estiver a no máximo 0,05 do melhor modelo daquela base.
+\end{itemize}
+
+Na comparação entre dois modelos, ambos precisam satisfazer o critério.
+
+\section{Geração das Explicações} \label{sec:explicacoes}
+
+Para cada modelo treinado, foram explicadas as mesmas 100 instâncias do conjunto de teste, sorteadas uma única vez por base, de modo que todas as comparações se refiram às mesmas predições. Em cada instância, explica-se a probabilidade da classe predita pelo modelo.
+
+\subsection{SHAP} \label{subsec:shap-met}
+
+Foi empregada a variante do SHAP adequada a cada modelo, conforme a Seção~\ref{subsec:shap}:
+
+\begin{itemize}
+   \item \textbf{TreeSHAP} para Random Forest, XGBoost e LightGBM, que calcula os valores de Shapley de forma exata a partir da estrutura das árvores;
+   \item \textbf{LinearSHAP} para a Regressão Logística, com o conjunto de treino como distribuição de referência;
+   \item \textbf{KernelSHAP} para o Perceptron de Múltiplas Camadas, para o qual a biblioteca não oferece variante específica. A distribuição de referência é resumida por 10 centróides obtidos por \textit{k-means} sobre o conjunto de treino, e o número de coalizões amostradas segue o padrão da biblioteca ($2d + 2048$, sendo $d$ o número de colunas).
+\end{itemize}
+
+As variantes explicam saídas em espaços diferentes: o TreeSHAP explica a margem (log-chance) no XGBoost e no LightGBM e a probabilidade no Random Forest; o LinearSHAP explica a log-chance na Regressão Logística; e o KernelSHAP explica a probabilidade no Perceptron. Essa diferença altera a magnitude das atribuições, mas não a definição do \textit{ranking} dentro de um mesmo modelo, e é registrada como limitação.
+
+\subsection{LIME} \label{subsec:lime-met}
+
+O LIME foi aplicado com o explicador tabular da biblioteca original, gerando 5.000 vizinhos por instância, com a largura de \textit{kernel} padrão ($0{,}75\sqrt{d}$), sem discretização das \textit{features} contínuas e com todas as colunas no modelo linear local. A opção sem discretização produz pesos contínuos, diretamente comparáveis às atribuições do SHAP.
+
+\subsection{Importância global e coeficientes} \label{subsec:importancia-global}
+
+A importância global de uma \textit{feature} é a média, sobre as 100 instâncias explicadas, do valor absoluto de sua atribuição, produzindo um \textit{ranking} global por modelo e explicador. As atribuições por instância são preservadas. Na Regressão Logística, calcula-se ainda o \textit{ranking} pela amplitude dos coeficientes (valor absoluto, médio entre as classes em problemas multiclasse, somado entre as colunas de uma mesma \textit{feature} categórica). Como as \textit{features} numéricas estão padronizadas, as amplitudes são comparáveis entre si.
+
+\section{Avaliação da Qualidade das Explicações} \label{sec:qualidade-explicacoes}
+
+Antes de comparar \textit{rankings}, verifica-se se as explicações que os originam são confiáveis, pois uma explicação com baixa fidelidade não reflete o comportamento do modelo. A fidelidade é aferida conforme a Seção~\ref{subsec:metricas-avaliacao}:
+
+\begin{itemize}
+   \item \textbf{LIME.} Para cada instância, registra-se o coeficiente de determinação ($R^2$) do modelo linear local na vizinhança ponderada (Equação~\ref{eq:r2-lime}) e a diferença absoluta entre a probabilidade da classe predita dada pelo modelo, $P_{\text{modelo}}(x_i)$, e a predição do modelo local na própria instância, $P_{M_F}(x_i)$. A média de $1 - |P_{\text{modelo}}(x_i) - P_{M_F}(x_i)|$ corresponde à fidelidade (pontuação) da Equação~\ref{eq:fid-score};
+   \item \textbf{SHAP.} TreeSHAP e LinearSHAP são exatos e reproduzem a saída do modelo por construção. No KernelSHAP, registra-se o erro de aditividade, isto é, a diferença entre a predição do modelo e o valor base somado às atribuições.
+\end{itemize}
+
+Explicações do LIME cujo modelo local tenha $R^2$ inferior a 0,5 são excluídas: a importância global do LIME é recalculada apenas com as instâncias que atingem o limiar, e, se menos de 10 das 100 instâncias o atingirem, a explicação daquele modelo naquela base é descartada. Para verificar a sensibilidade das conclusões a esse filtro, as métricas de concordância são calculadas com e sem ele.
+
+\section{Eixos de Comparação} \label{sec:eixos}
+
+A comparação entre \textit{rankings} é estruturada em dois eixos complementares:
+
+\begin{itemize}
+   \item \textbf{Eixo 1, mesmo modelo, explicadores diferentes.} Para um mesmo modelo, base e semente, comparam-se os \textit{rankings} produzidos por SHAP e por LIME e, na Regressão Logística, também pelos coeficientes. Este eixo avalia a estabilidade da explicação em relação à escolha do explicador;
+   \item \textbf{Eixo 2, mesmo explicador, modelos diferentes.} Para um mesmo explicador, base e semente, comparam-se os \textit{rankings} de cada par de modelos. Este eixo responde de forma mais direta à pergunta central.
+\end{itemize}
+
+A separação em dois eixos permite distinguir a divergência atribuível ao método de explicação da divergência atribuível ao modelo, generalizando para muitas bases e modelos o tipo de desenho empregado por \citeonline{Salih2024} e \citeonline{Hasan2024}.
+
+\section{Métricas de Concordância} \label{sec:metricas-met}
+
+A concordância entre dois \textit{rankings} é quantificada pelas três métricas da Seção~\ref{subsec:metricas-ranking}: o coeficiente de Spearman ($\rho$) e o $\tau$ de Kendall, na variante $\tau_b$, que trata empates, ambos sobre o \textit{ranking} completo; e o índice de Jaccard sobre as $k$ \textit{features} mais importantes (Jaccard@$k$), para $k \in \{3, 5, 10\}$. O Jaccard@$k$ não é calculado quando $k$ é maior ou igual ao número de \textit{features} da base, pois nesse caso o topo do \textit{ranking} contém todas as \textit{features} e o índice vale 1 trivialmente. O uso conjunto das métricas distingue a concordância no topo do \textit{ranking}, de maior relevância prática, da concordância ao longo de todo ele.
+
+\section{Procedimento de Análise} \label{sec:analise}
+
+Para cada base, as métricas são primeiro calculadas por semente e depois agregadas pela média entre as sementes. Em seguida, os valores por base são resumidos pela média e pelo desvio-padrão entre bases, de modo que cada base tenha o mesmo peso. Os resultados são apresentados em matrizes de concordância entre pares de modelos, visualizadas como mapas de calor, e em distribuições por modelo e por par. Por fim, a concordância média de cada base é confrontada com as características estruturais registradas na Seção~\ref{sec:dados}, em especial a correlação média entre \textit{features}, para verificar se a divergência entre modelos cresce com a colinearidade. Os resultados são confrontados com a literatura, em especial com o \textit{disagreement problem} relatado por \citeonline{Krishna2022} e com a relação entre classe de hipótese e atribuição de importância argumentada por \citeonline{Thackshanaramana2026}.

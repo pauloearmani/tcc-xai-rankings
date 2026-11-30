@@ -1,0 +1,86 @@
+\chapter{Resultados} \label{resultado}
+
+Este capítulo apresenta os resultados do experimento descrito no Capítulo~\ref{desenvolvimento}. A Seção~\ref{sec:res-bases} caracteriza as bases e o desempenho dos modelos; a Seção~\ref{sec:res-fidelidade} avalia a fidelidade das explicações; as Seções~\ref{sec:res-eixo1} e~\ref{sec:res-eixo2} apresentam a concordância entre \textit{rankings} nos dois eixos de comparação; a Seção~\ref{sec:res-colinearidade} relaciona a concordância com a correlação entre \textit{features}; e a Seção~\ref{sec:res-discussao} confronta os resultados com as hipóteses e com a literatura.
+
+\section{Bases e Desempenho dos Modelos} \label{sec:res-bases}
+
+Foram utilizadas \resNBases{} bases, caracterizadas na Tabela~\ref{tab:caracterizacao}. As bases variam em número de instâncias, em número e tipo de \textit{features}, em número de classes e em nível de correlação entre \textit{features}, medido pela correlação de Pearson absoluta média entre as \textit{features} numéricas.
+
+\input{../experimentos/tabelas/latex/caracterizacao}
+
+A Tabela~\ref{tab:desempenho} apresenta o \textit{F1-score} macro de cada modelo no teste. Das \resNBases{} bases, \resNBasesValidas{} atingiram o piso de desempenho definido na Seção~\ref{subsec:criterio-desempenho}, e \resNExcluidosDesempenho{} combinações de modelo e base ficaram fora da tolerância em relação ao melhor modelo e foram excluídas da análise de concordância. A Regressão Logística foi o modelo excluído com mais frequência: em muitas bases, um modelo linear não alcança o desempenho dos modelos não lineares, e a comparação de \textit{rankings} com ela fica restrita às bases em que é competitiva.
+
+\input{../experimentos/tabelas/latex/desempenho}
+
+Nos experimentos preliminares, o Perceptron de Múltiplas Camadas com parada antecipada ficou sistematicamente abaixo dos demais modelos, chegando a \textit{F1} macro de 0,57 na base credit-g, contra cerca de 0,71 dos modelos de árvores. Com a parada antecipada desativada, seu desempenho passou a 0,69 e ele passou a satisfazer o critério. Esse episódio ilustra a necessidade do controle de desempenho: sem ele, a divergência entre os \textit{rankings} do MLP e dos demais modelos poderia refletir apenas um modelo mal ajustado.
+
+\section{Fidelidade das Explicações} \label{sec:res-fidelidade}
+
+A Tabela~\ref{tab:fidelidade} resume a fidelidade das explicações do LIME. Na Regressão Logística, o modelo linear local do LIME reproduz bem o modelo explicado, o que é esperado, pois o próprio modelo é linear na log-chance. Nos modelos de árvores e no Perceptron, a fidelidade é menor e varia entre bases. Os modelos de \textit{boosting} são os mais afetados: no XGBoost e no LightGBM, a explicação do LIME foi descartada na maioria das bases, por não atingir o limiar de fidelidade em ao menos 10 das 100 instâncias, e no Perceptron, em cerca de metade delas. Em outras palavras, para esses modelos o LIME produziu, com frequência, explicações que não representam o modelo explicado. As bases com \textit{features} categóricas concentram os casos de baixa fidelidade; na base credit-g, por exemplo, que tem 13 \textit{features} categóricas, menos de 2\% das instâncias atingiram o limiar no XGBoost, no LightGBM e no Perceptron.
+
+\input{../experimentos/tabelas/latex/fidelidade}
+
+Uma explicação plausível para esse comportamento está na forma como o LIME gera a vizinhança. Sem discretização, o explicador perturba cada coluna amostrando valores em torno da média e do desvio-padrão do treino, inclusive as colunas binárias produzidas pelo \textit{one-hot encoding}. Os vizinhos resultantes assumem valores fracionários que não correspondem a nenhuma categoria real, e o modelo linear local precisa aproximar, nessa região artificial, uma função em degraus como a de um \textit{ensemble} de árvores. No SHAP, o problema não se manifesta da mesma forma: o TreeSHAP calcula as atribuições a partir da própria estrutura das árvores, sem aproximação local. Esse resultado responde, na prática, à questão sobre o que a fidelidade mede: ela identifica onde a aproximação local do LIME deixa de representar o modelo, e onde, portanto, seus \textit{rankings} não devem ser usados.
+
+\section{Eixo 1: Mesmo Modelo, Explicadores Diferentes} \label{sec:res-eixo1}
+
+A Tabela~\ref{tab:eixo1} apresenta a concordância entre SHAP e LIME para cada modelo e, na Regressão Logística, também entre cada explicador e os coeficientes. Em média, a correlação de Spearman entre os \textit{rankings} do SHAP e do LIME para um mesmo modelo foi de \resHUmSpearman{}. A concordância no topo do \textit{ranking} é menos completa: em \resHUmFracJaccardMenorUm\% das combinações de modelo e base, as cinco \textit{features} mais importantes segundo o SHAP não coincidem integralmente com as cinco mais importantes segundo o LIME.
+
+\input{../experimentos/tabelas/latex/eixo1}
+
+\begin{figure}[htb]
+\centering
+\caption{Distribuição, entre bases, da correlação de Spearman entre os \textit{rankings} do SHAP e do LIME para cada modelo.}
+\label{fig:eixo1}
+\includegraphics[width=0.75\textwidth]{../experimentos/figuras/eixo1_boxplot.pdf}
+\fonte{Elaborada pelo autor.}
+\end{figure}
+
+A concordância entre explicadores depende fortemente do tipo de \textit{feature}. Nas \resCatSemN{} bases apenas numéricas, a correlação de Spearman média entre SHAP e LIME foi de \resCatSemSpearman{}; nas \resCatComN{} bases com \textit{features} categóricas, foi de \resCatComSpearman{} (teste de Mann-Whitney, $p$ \resCatP{}). Esse resultado é coerente com a perda de fidelidade do LIME discutida na Seção~\ref{sec:res-fidelidade}: a divergência entre explicadores nessas bases decorre, ao menos em parte, de uma limitação da forma como o LIME perturba \textit{features} categóricas codificadas por \textit{one-hot encoding}, e não de uma propriedade do modelo explicado.
+
+\section{Eixo 2: Mesmo Explicador, Modelos Diferentes} \label{sec:res-eixo2}
+
+As Tabelas~\ref{tab:eixo2-shap} e~\ref{tab:eixo2-lime} apresentam a concordância entre cada par de modelos, com SHAP e com LIME, e a Figura~\ref{fig:eixo2} mostra as mesmas matrizes como mapas de calor.
+
+\input{../experimentos/tabelas/latex/eixo2_shap}
+\input{../experimentos/tabelas/latex/eixo2_lime}
+
+\begin{figure}[htb]
+\centering
+\caption{Correlação de Spearman média entre os \textit{rankings} de cada par de modelos, com SHAP (esquerda) e LIME (direita).}
+\label{fig:eixo2}
+\includegraphics[width=\textwidth]{../experimentos/figuras/eixo2_heatmap_spearman.pdf}
+\fonte{Elaborada pelo autor.}
+\end{figure}
+
+O padrão mais nítido é a separação por família de modelos. Os pares formados por modelos de árvores (Random Forest, XGBoost e LightGBM) concordam mais entre si do que com os modelos de outras classes de hipótese. Com SHAP, a correlação média entre pares de árvores foi de \resHDoisSHAPIntra{}, contra \resHDoisSHAPEntre{} nos pares que envolvem modelos de classes diferentes (\resHDoisSHAPN{} bases; teste de Wilcoxon pareado por base, $p$ \resHDoisSHAPP{}). Com LIME, os valores correspondentes foram \resHDoisLIMEIntra{} e \resHDoisLIMEEntre{} ($p$ \resHDoisLIMEP{}). O par mais concordante é XGBoost e LightGBM, dois modelos do mesmo paradigma de \textit{boosting}, cujos \textit{rankings} com SHAP são quase idênticos. A Regressão Logística e o Perceptron, por sua vez, divergem dos modelos de árvores, e a divergência é ainda mais acentuada no topo do \textit{ranking}, medido pelo Jaccard@5.
+
+Como esses resultados são obtidos apenas com modelos de desempenho comparável, a divergência entre famílias não se explica por diferenças de qualidade preditiva: modelos igualmente bons apoiam suas predições em \textit{features} diferentes. O filtro de fidelidade afeta apenas o LIME: sem ele, a concordância média entre modelos com LIME seria de \resSensLIMESemFiltro{}, contra \resSensLIMEComFiltro{} com o filtro, mas a diferença entre pares da mesma família e de famílias diferentes se mantém nos dois casos.
+
+\section{Concordância e Correlação entre Features} \label{sec:res-colinearidade}
+
+A Figura~\ref{fig:colinearidade} relaciona, para cada base, a concordância média entre modelos com a correlação média entre \textit{features}. A correlação de Spearman entre essas duas grandezas, calculada entre as bases, foi de \resHTresSHAPRho{} com SHAP ($p$ \resHTresSHAPP{}; \resHTresSHAPN{} bases) e de \resHTresLIMERho{} com LIME ($p$ \resHTresLIMEP{}).
+
+\begin{figure}[htb]
+\centering
+\caption{Concordância média entre modelos (Spearman) em função da correlação absoluta média entre as \textit{features} numéricas de cada base.}
+\label{fig:colinearidade}
+\includegraphics[width=0.75\textwidth]{../experimentos/figuras/concordancia_vs_corr.pdf}
+\fonte{Elaborada pelo autor.}
+\end{figure}
+
+Ao contrário do esperado, não se observou relação estatisticamente significativa entre a correlação média entre \textit{features} e a concordância entre modelos. Com SHAP, a direção da relação é a prevista, com concordância menor nas bases mais correlacionadas, mas a associação é fraca. Duas ressalvas limitam essa conclusão. A primeira é que a correlação média entre \textit{features} numéricas é um resumo grosseiro da colinearidade: uma base pode ter correlação média baixa e ainda assim conter um pequeno grupo de \textit{features} fortemente correlacionadas, que é o caso em que a atribuição de importância se torna ambígua. A segunda é que a medida não se aplica às \textit{features} categóricas, de modo que bases inteiramente categóricas ficam de fora desta análise.
+
+\section{Discussão} \label{sec:res-discussao}
+
+Os resultados permitem avaliar as três hipóteses formuladas no Capítulo~\ref{Introducao}:
+
+\begin{itemize}
+   \item \textbf{H1, divergência entre explicadores.} Confirmada. Para um mesmo modelo, SHAP e LIME produzem \textit{rankings} correlacionados, mas não equivalentes: a correlação de Spearman média foi de \resHUmSpearman{}, e em \resHUmFracJaccardMenorUm\% das combinações de modelo e base as cinco \textit{features} mais importantes não coincidem. O resultado está em linha com o \textit{disagreement problem} documentado por \citeonline{Krishna2022} e acrescenta um fator que o explica em parte: a presença de \textit{features} categóricas;
+   \item \textbf{H2, concordância por classe de hipótese.} Confirmada. Modelos de árvores concordam entre si significativamente mais do que modelos de classes diferentes, tanto com SHAP quanto com LIME. O padrão reproduz, em outro conjunto de bases, o \textit{Agreement Gap} descrito por \citeonline{Thackshanaramana2026}, para quem variantes de uma mesma classe de hipótese concordam entre si e classes diferentes divergem, e corrobora a observação de \citeonline{Salih2024} de que o \textit{ranking} de importância varia entre modelos de acurácia semelhante;
+   \item \textbf{H3, efeito da correlação entre \textit{features}.} Não confirmada com a medida adotada. A concordância entre modelos não variou de forma significativa com a correlação média entre \textit{features}. O resultado não contradiz \citeonline{AasJullumLoland2021}, que tratam do viés das atribuições do SHAP sob dependência entre \textit{features}, e não da concordância entre modelos, mas indica que a correlação média não basta para prever em quais bases os modelos discordam.
+\end{itemize}
+
+Em relação a \citeonline{Hasan2024}, que relatou, por inspeção visual, concordância no topo do \textit{ranking} e divergência na cauda, os resultados quantitativos apontam o contrário em parte dos casos: mesmo quando a correlação entre \textit{rankings} completos é alta, as \textit{features} do topo frequentemente diferem.
+
+Para o destinatário definido no Capítulo~\ref{Introducao}, o profissional que desenvolve, valida ou audita modelos, os resultados têm três consequências práticas. Primeiro, o \textit{ranking} de importância obtido com um único modelo não deve ser lido como uma propriedade dos dados: um modelo de outra família, igualmente bom, pode destacar \textit{features} diferentes. Segundo, a escolha do explicador pesa menos do que a escolha do modelo quando as \textit{features} são numéricas, mas passa a pesar quando há \textit{features} categóricas. Terceiro, a fidelidade das explicações do LIME deve ser verificada antes do uso, pois em modelos de \textit{boosting} ela foi insuficiente em boa parte das bases.

@@ -1,0 +1,16 @@
+\begin{table}[htb]
+\centering
+\caption{Fidelidade do LIME por modelo: mediana entre bases do $R^2$ local mediano, percentual médio de instâncias com $R^2 \geq 0{,}5$ e bases em que a explicação foi descartada.}\label{tab:fidelidade}
+\begin{tabular}{l c c c}
+\hline
+Modelo & $R^2$ mediano & Instâncias acima do limiar (\%) & Bases descartadas \\
+\hline
+LR & 0{,}79 & 84 & 4 de 57 \\
+RF & 0{,}52 & 57 & 18 de 57 \\
+XGB & 0{,}41 & 26 & 36 de 57 \\
+LGBM & 0{,}40 & 22 & 43 de 57 \\
+MLP & 0{,}40 & 38 & 30 de 57 \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}

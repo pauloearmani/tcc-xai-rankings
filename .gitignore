@@ -1,0 +1,40 @@
+# Repositório do TCC: só sobem o código, os resultados agregados e a monografia.
+# Tudo na raiz fica de fora, exceto o que é liberado abaixo.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/experimentos/
+!/monografia/
+
+# experimentos: só o código e os resultados agregados
+/experimentos/*
+!/experimentos/pipeline/
+!/experimentos/tabelas/
+!/experimentos/figuras/
+# o CSV completo de comparações é grande; regenerado por analisar.py
+/experimentos/tabelas/concordancia.csv
+
+# monografia: fontes LaTeX e PDF, sem arquivos auxiliares
+/monografia/*.aux
+/monografia/*.bbl
+/monografia/*.blg
+/monografia/*.brf
+/monografia/*.fdb_latexmk
+/monografia/*.fls
+/monografia/*.idx
+/monografia/*.ilg
+/monografia/*.ind
+/monografia/*.loa
+/monografia/*.log
+/monografia/*.lot
+/monografia/*.lof
+/monografia/*.toc
+/monografia/*.out
+/monografia/*.synctex.gz
+/monografia/**/*.aux
+
+# gerais
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,18 @@
+\begin{table}[htb]
+\centering
+\caption{Eixo 1: concordância entre explicadores para um mesmo modelo, média entre bases (desvio-padrão entre parênteses).}\label{tab:eixo1}
+\begin{tabular}{l l c c c c}
+\hline
+Modelo & Par & Spearman & Kendall & Jaccard@5 & Bases \\
+\hline
+LGBM & SHAP $\times$ LIME & 0{,}74 (0{,}21) & 0{,}60 & 0{,}59 & 13 \\
+LR & LIME $\times$ coef. & 0{,}68 (0{,}39) & 0{,}62 & 0{,}66 & 25 \\
+LR & SHAP $\times$ coef. & 0{,}88 (0{,}15) & 0{,}78 & 0{,}73 & 26 \\
+LR & SHAP $\times$ LIME & 0{,}70 (0{,}31) & 0{,}61 & 0{,}63 & 25 \\
+MLP & SHAP $\times$ LIME & 0{,}54 (0{,}28) & 0{,}43 & 0{,}44 & 23 \\
+RF & SHAP $\times$ LIME & 0{,}80 (0{,}16) & 0{,}67 & 0{,}69 & 30 \\
+XGB & SHAP $\times$ LIME & 0{,}70 (0{,}26) & 0{,}58 & 0{,}58 & 19 \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
