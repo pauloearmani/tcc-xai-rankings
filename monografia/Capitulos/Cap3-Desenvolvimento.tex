@@ -30,9 +30,13 @@ As bases foram obtidas do repositório OpenML, que reúne e padroniza conjuntos 
    \item \textbf{Disponibilidade.} Acesso público e licença compatível com uso acadêmico, garantindo a reprodutibilidade.
 \end{itemize}
 
-A heterogeneidade entre bases (escalas, unidades e domínios diferentes) não é tratada como ruído, mas como variável de análise. Para cada base são registrados o número de instâncias, o número de \textit{features} (numéricas e categóricas), o número de classes, a proporção da classe minoritária, a razão entre instâncias e \textit{features} e a correlação de Pearson absoluta média e máxima entre as \textit{features} numéricas, calculada no conjunto de treino. Essas características são usadas na Seção~\ref{sec:analise} para verificar se a concordância entre \textit{rankings} depende da estrutura da base, em particular da colinearidade, que a literatura aponta como fator que afeta as atribuições de importância \cite{AasJullumLoland2021,Salih2024}. A relação final de bases e suas características é apresentada no Capítulo~\ref{resultado}.
+A heterogeneidade entre bases (escalas, unidades e domínios diferentes) não é tratada como ruído, mas como variável de análise. Para cada base são registrados o número de instâncias, o número de \textit{features} (numéricas e categóricas), o número de classes, a proporção da classe minoritária, a razão entre instâncias e \textit{features} e a correlação de Pearson absoluta média e máxima entre as \textit{features} numéricas, calculada no conjunto de treino. Essas características são usadas na Seção~\ref{sec:analise} para verificar se a concordância entre \textit{rankings} depende da estrutura da base, em particular da colinearidade, que a literatura aponta como fator que afeta as atribuições de importância \cite{AasJullumLoland2021,Salih2024}. A relação final de bases e suas características é apresentada na Tabela~\ref{tab:caracterizacao}.
 
 Bases com mais de 20.000 instâncias foram reduzidas a uma subamostra estratificada de 20.000 instâncias, preservando a proporção das classes. Essa redução limita o custo de treinamento sem alterar a natureza do problema estudado. \textit{Features} constantes foram descartadas, por não carregarem informação.
+
+Ao todo, foram utilizadas \resNBases{} bases, caracterizadas na Tabela~\ref{tab:caracterizacao}. Elas variam de algumas centenas a 20.000 instâncias, de bases apenas numéricas a bases apenas categóricas, de problemas binários a problemas com dezenas de classes e de \textit{features} praticamente independentes a \textit{features} fortemente correlacionadas. A correlação apresentada é a de Pearson absoluta média entre as \textit{features} numéricas e não se aplica às bases sem \textit{features} numéricas.
+
+\input{../experimentos/tabelas/latex/caracterizacao}
 
 \section{Pré-processamento e Particionamento} \label{sec:preproc}
 
@@ -92,6 +96,10 @@ Divergências entre \textit{rankings} só são interpretáveis como diferenças 
 
 Na comparação entre dois modelos, ambos precisam satisfazer o critério.
 
+Como referência, registra-se também o \textit{F1} macro de um classificador trivial, que prediz sempre a classe majoritária do conjunto de treino. A comparação com essa referência mostra quanto cada modelo de fato aprendeu em cada base, o que é relevante sobretudo nas bases desbalanceadas, em que a acurácia sozinha seria enganosa.
+
+Para verificar se as conclusões dependem do piso escolhido, a análise da Hipótese~2 é repetida com pisos de 0,70 e 0,80, que restringem o estudo às bases em que os modelos atingem desempenho mais alto.
+
 \section{Geração das Explicações} \label{sec:explicacoes}
 
 Para cada modelo treinado, foram explicadas as mesmas 100 instâncias do conjunto de teste, sorteadas uma única vez por base, de modo que todas as comparações se refiram às mesmas predições. Em cada instância, explica-se a probabilidade da classe predita pelo modelo.
@@ -127,6 +135,8 @@ Antes de comparar \textit{rankings}, verifica-se se as explicações que os orig
 
 Explicações do LIME cujo modelo local tenha $R^2$ inferior a 0,5 são excluídas: a importância global do LIME é recalculada apenas com as instâncias que atingem o limiar, e, se menos de 10 das 100 instâncias o atingirem, a explicação daquele modelo naquela base é descartada. Para verificar a sensibilidade das conclusões a esse filtro, as métricas de concordância são calculadas com e sem ele.
 
+As medidas anteriores avaliam se a explicação reproduz a saída do modelo, mas não se as \textit{features} que ela aponta são de fato aquelas de que a predição depende. Para isso, calculam-se a Fidelidade$+$ e a Fidelidade$-$ (Equações~\ref{eq:fid-mais} e~\ref{eq:fid-menos}), para os dois explicadores e os cinco modelos, nas mesmas 100 instâncias. Para cada instância, o conjunto $S_i$ é formado pelas $k = \min(5, d-1)$ \textit{features} de maior atribuição absoluta, em que $d$ é o número de \textit{features} da base. Remover uma \textit{feature} significa substituir suas colunas pela média do conjunto de treino: zero nas \textit{features} numéricas padronizadas e a frequência de cada categoria nas colunas do \textit{one-hot encoding}. Usa-se a probabilidade da classe predita pelo modelo. O mesmo cálculo é feito com $k$ \textit{features} sorteadas, que servem de referência: uma explicação útil deve ter Fidelidade$+$ maior e Fidelidade$-$ menor do que uma escolha aleatória. No LIME, as 100 instâncias são usadas sem o filtro de $R^2$, de modo que a medida também alcance as explicações que o filtro descarta. Como o cálculo exige o modelo, cada modelo é retreinado com os hiperparâmetros e a semente usados no experimento (semente 0), e verifica-se que suas predições coincidem com as registradas.
+
 \section{Eixos de Comparação} \label{sec:eixos}
 
 A comparação entre \textit{rankings} é estruturada em dois eixos complementares:
@@ -145,3 +155,11 @@ A concordância entre dois \textit{rankings} é quantificada pelas três métric
 \section{Procedimento de Análise} \label{sec:analise}
 
 Para cada base, as métricas são primeiro calculadas por semente e depois agregadas pela média entre as sementes. Em seguida, os valores por base são resumidos pela média e pelo desvio-padrão entre bases, de modo que cada base tenha o mesmo peso. Os resultados são apresentados em matrizes de concordância entre pares de modelos, visualizadas como mapas de calor, e em distribuições por modelo e por par. Por fim, a concordância média de cada base é confrontada com as características estruturais registradas na Seção~\ref{sec:dados}, em especial a correlação média entre \textit{features}, para verificar se a divergência entre modelos cresce com a colinearidade. Os resultados são confrontados com a literatura, em especial com o \textit{disagreement problem} relatado por \citeonline{Krishna2022} e com a relação entre classe de hipótese e atribuição de importância argumentada por \citeonline{Thackshanaramana2026}.
+
+Três análises complementares verificam a robustez das conclusões. A primeira mede a estabilidade de cada \textit{ranking} entre sementes: para um mesmo modelo, explicador e base, calcula-se a correlação de Spearman entre os \textit{rankings} globais obtidos com sementes diferentes. Essa medida estabelece um teto de referência para o Eixo~2, pois a concordância entre dois modelos diferentes não deve ser comparada a uma concordância perfeita, e sim à concordância de um modelo consigo mesmo quando apenas a aleatoriedade muda. A segunda repete a análise com outros pisos de desempenho (Seção~\ref{subsec:criterio-desempenho}) e sem o filtro de fidelidade (Seção~\ref{sec:qualidade-explicacoes}). A terceira é um estudo de caso, em que os \textit{rankings} de uma única base são apresentados lado a lado, para ilustrar concretamente o que os valores agregados significam.
+
+Os testes estatísticos são não paramétricos, pois as métricas de concordância são limitadas ao intervalo $[-1, 1]$ ou $[0, 1]$ e não há garantia de que sigam distribuição normal. Na análise da Hipótese~1, o teste de Mann-Whitney compara a concordância entre explicadores em bases com e sem \textit{features} categóricas; na Hipótese~2, o teste de Wilcoxon pareado por base compara a concordância média entre pares de modelos de árvores com a concordância média entre pares de modelos de famílias diferentes; e, na Hipótese~3, a correlação de Spearman, calculada entre as bases, relaciona a concordância média com a correlação média entre \textit{features}. Adota-se nível de significância de 5\%.
+
+\section{Reprodutibilidade} \label{sec:reprodutibilidade}
+
+O código-fonte do experimento, os arquivos de configuração e as tabelas de resultados estão disponíveis no repositório \url{https://github.com/pauloearmani/tcc-xai-rankings}. O \textit{pipeline} é executado por três \textit{scripts}: o primeiro treina os modelos e gera as explicações, armazenando em disco o resultado de cada combinação de base, modelo e semente; o segundo calcula as métricas e produz as tabelas e figuras; e o terceiro gera, a partir dessas tabelas, os arquivos incluídos neste texto, de modo que todos os números citados nos Capítulos~\ref{resultado} e~\ref{consideracoes} são obtidos diretamente dos resultados, sem transcrição manual. As bases são obtidas do OpenML pelo nome, as sementes são fixas e as versões das bibliotecas estão registradas na Seção~\ref{sec:pipeline}.

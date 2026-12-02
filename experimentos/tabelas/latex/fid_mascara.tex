@@ -1,0 +1,18 @@
+\begin{table}[htb]
+\centering
+\caption{Fidelidade por mascaramento, média entre bases (semente 0): Fidelidade$+$ (maior é melhor) e Fidelidade$-$ (menor é melhor) quando as $k$ \textit{features} removidas ou mantidas são as indicadas pelo SHAP, pelo LIME ou sorteadas.}\label{tab:fid-mascara}
+\begin{tabular}{l c c c c c c}
+\hline
+ & \multicolumn{3}{c}{Fidelidade$+$} & \multicolumn{3}{c}{Fidelidade$-$} \\
+Modelo & SHAP & LIME & Aleat. & SHAP & LIME & Aleat. \\
+\hline
+LR & 0{,}26 & 0{,}21 & 0{,}11 & 0{,}05 & 0{,}10 & 0{,}21 \\
+RF & 0{,}27 & 0{,}24 & 0{,}13 & 0{,}09 & 0{,}11 & 0{,}23 \\
+XGB & 0{,}35 & 0{,}32 & 0{,}14 & 0{,}08 & 0{,}11 & 0{,}28 \\
+LGBM & 0{,}39 & 0{,}35 & 0{,}16 & 0{,}09 & 0{,}14 & 0{,}32 \\
+MLP & 0{,}44 & 0{,}26 & 0{,}17 & 0{,}05 & 0{,}17 & 0{,}30 \\
+\hline Média & 0{,}34 & 0{,}28 & 0{,}14 & 0{,}07 & 0{,}12 & 0{,}27 \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}

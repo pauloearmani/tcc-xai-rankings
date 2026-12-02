@@ -1,6 +1,84 @@
 \chapter{Revisão Bibliográfica} \label{RevisaoBibliografica}
 
-Este capítulo está dividido em duas partes. A Seção~\ref{sec:fundamentacao} apresenta a fundamentação teórica necessária para acompanhar o restante do trabalho. Ela define aprendizado de máquina supervisionado, descreve os modelos de classificação utilizados, introduz métricas de avaliação preditiva, formaliza o campo da Inteligência Artificial Explicável (XAI) e apresenta as métricas de concordância entre \textit{rankings} que serão empregadas nos experimentos. A Seção~\ref{sec:trabalhos-relacionados} faz o levantamento de trabalhos relacionados: identifica como estudos anteriores compararam explicadores e modelos, sintetiza \textit{datasets}, métricas e conclusões, e posiciona explicitamente a contribuição deste trabalho em relação à literatura.
+Este capítulo está dividido em duas partes. A Seção~\ref{sec:trabalhos-relacionados} apresenta os trabalhos relacionados: como estudos anteriores compararam explicadores e modelos, quais \textit{datasets}, métricas e conclusões adotaram, e qual a contribuição deste trabalho em relação a eles. A Seção~\ref{sec:fundamentacao} apresenta a fundamentação teórica de tudo o que é utilizado nos experimentos: aprendizado de máquina supervisionado, os modelos de classificação, as métricas de avaliação preditiva, a Inteligência Artificial Explicável (XAI), os métodos SHAP e LIME, a fidelidade das explicações e as métricas de concordância entre \textit{rankings}.
+
+%================================================================
+\section{Trabalhos Relacionados} \label{sec:trabalhos-relacionados}
+%================================================================
+
+A literatura sobre comparação entre métodos de XAI pode ser organizada em três blocos complementares. O primeiro reúne os trabalhos fundacionais que introduziram os explicadores que dominam o campo hoje: \citeonline{LundbergLee2017} para SHAP e \citeonline{RibeiroSinghGuestrin2016} para LIME. O segundo bloco inclui estudos empíricos comparativos, que aplicam SHAP, LIME ou outros explicadores a um ou mais modelos em domínios específicos e contrastam seus resultados \cite{Hasan2024,Givisis2025}. O terceiro bloco compreende estudos teóricos e meta-analíticos que formalizam o problema da divergência entre explicadores e propõem métricas para avaliá-la \cite{Krishna2022,Thackshanaramana2026,Salih2024,BurkartHuber2021,Nazir2025,HealthcareXAI2025,Sengupta2025,AasJullumLoland2021}. A Tabela~\ref{tab:trabalhos-relacionados} sintetiza os principais trabalhos que orientaram esta pesquisa, destacando a unidade experimental (\textit{dataset}/domínio), os modelos empregados, as métricas de comparação e a principal conclusão de cada estudo.
+
+\begingroup
+\small
+\begin{longtable}{|p{2.6cm}|p{2.2cm}|p{2.0cm}|p{2.0cm}|p{3.6cm}|}
+\caption{Síntese dos principais trabalhos relacionados.}
+\label{tab:trabalhos-relacionados} \\
+\hline
+Trabalho & Domínio / \textit{Datasets} & Modelos & Métricas & Conclusão / Lacuna \\
+\hline
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable\ -- \textit{continuação}} \\
+\hline
+Trabalho & Domínio / \textit{Datasets} & Modelos & Métricas & Conclusão / Lacuna \\
+\hline
+\endhead
+\hline
+\multicolumn{5}{r}{\textit{continua na próxima página}} \\
+\endfoot
+\hline
+\endlastfoot
+Lundberg \& Lee (2017) & Diversos & Vários & Eficiência, consistência (axiomas) & Define SHAP como única atribuição aditiva consistente \\
+\hline
+Ribeiro et al. (2016) & Texto, imagem, tabular & Caixa-preta genérico & Fidelidade local, \textit{user studies} & Define LIME como aproximação local; sem garantia global \\
+\hline
+Burkart \& Huber (2021) & Survey & N/A (taxonomia) & Discute fidelidade, estabilidade, compreensibilidade & Aponta avaliação de explicações como ``desafio em aberto'' \\
+\hline
+Aas, Jullum \& Løland (2021) & Sintéticos e reais & SHAP (variantes) & Erro de aproximação & Mostra viés do SHAP sob \textit{features} dependentes \\
+\hline
+Krishna et al. (2024) & 4 \textit{datasets} reais (COMPAS, German Credit, AG\_News, ImageNet) & 6 modelos & \textit{Framework} formal de \textit{disagreement} (6 métricas de concordância) & A maioria dos profissionais recorre a heurísticas \textit{ad hoc} diante do desacordo entre explicadores \\
+\hline
+Thackshanaramana (2026) & 24 \textit{datasets} tabulares (+ MNIST prelim.) & Redes neurais, árvores, 6 variantes lineares & Correlação de Spearman, \textit{Explanation Reliability Score} & Classe de hipótese determina o desacordo: divergência entre classes, concordância intra-classe (\textit{Agreement Gap}) \\
+\hline
+Hasan (2023) & Telco Customer Churn & 6 modelos & Inspeção visual de \textit{top features} e tempo de execução & Ambos explicam bem; SHAP teoricamente superior, mas KernelSHAP é lento; sem métrica quantitativa de concordância \\
+\hline
+Salih et al. (2024) & UK Biobank (infarto), Airline Satisfaction (Kaggle) & DT, LR, LGBM, SVC & NMR, MIP, ordem do \textit{ranking} & \textit{Ranking} varia entre modelos com acurácia similar; SHAP/LIME vulneráveis à colinearidade \\
+\hline
+Givisis et al. (2025) & Campo eletromagnético urbano & Modelos de ML & SHAP, LIME & XAI como ferramenta de governança e regulação ambiental \\
+\hline
+% TODO: linha pendente de verificação (PDF não lido; autores provisórios na .bib).
+% Saadi \& Salih (2025) & Detecção de intrusão & XGBoost, TabNet & Estabilidade, coerência global & XGBoost + SHAP é mais estável que TabNet + LIME \\
+% \hline
+Nazir et al. (2025) & Survey & N/A (taxonomia) & \textit{Trade-offs} (custo, fidelidade, flexibilidade) & Taxonomia de \textit{feature attribution}; evidencia \textit{trade-off} entre fidelidade e custo computacional \\
+\hline
+Qureshi et al. (2025) & 4 \textit{datasets} médicos tabulares & RF (primário) + 5 explicadores & 6 métricas (fidelidade, consistência, robustez, etc.) & SHAP com fidelidade perfeita no RF; nenhum método domina em todas as métricas \\
+\hline
+Sengupta et al. (2025) & 11 \textit{datasets} OpenML, MNIST, CIFAR-10, sintéticos & NN, CNN, SVM & Spearman, Kendall-$\tau$, Jaccard@$k$ & Propõe ExCIR/BlockCIR, atribuição ciente de correlação \\
+\hline
+\end{longtable}
+\endgroup
+
+\begin{itemize}
+\item \textbf{Trabalhos fundacionais.} \citeonline{LundbergLee2017} estabelecem SHAP como a única decomposição aditiva que satisfaz simultaneamente eficiência, simetria, \textit{dummy} e linearidade, propriedades herdadas dos valores de Shapley. \citeonline{RibeiroSinghGuestrin2016} apresentam LIME como uma aproximação local por modelo substituto, com a virtude de ser \textit{model-agnostic} e a contrapartida de não oferecer garantias formais. Esses dois trabalhos definem os paradigmas comparados nesta monografia: decomposição axiomática \textit{versus} aproximação local.
+
+\item \textbf{Estudos empíricos comparativos.} O trabalho mais próximo desta monografia é \citeonline{Hasan2024}, que aplica SHAP e LIME a seis modelos de classificação no \textit{dataset} Telco Customer Churn e compara as \textit{top features} retornadas por inspeção visual e tempo de execução. Suas conclusões (concordância parcial no topo do \textit{ranking} e divergência na cauda) são confrontadas com os resultados desta monografia no Capítulo~\ref{resultado}. Contudo, o trabalho apresenta três limitações significativas que esta monografia visa endereçar: (i) restringe-se a um único \textit{dataset}, comprometendo a generalização; (ii) não emprega métricas quantitativas formais para concordância de \textit{rankings}; (iii) não otimiza hiperparâmetros, o que pode mascarar a importância real das \textit{features}. Em um domínio aplicado distinto, \citeonline{Givisis2025} empregam SHAP e LIME para interpretar modelos de predição de campo eletromagnético em áreas urbanas, ilustrando o papel da explicabilidade como instrumento de governança e regulação ambiental. No contexto da própria UFOP, trabalhos de conclusão de curso recentes aplicaram esses explicadores a problemas específicos: \citeonline{Taveira2024} aplica LIME e SHAP a modelos de Random Forest nas bases Iris e Diabetes e compara qualitativamente as explicações dos dois métodos; \citeonline{Almeida2025} utiliza XGBoost e SHAP para identificar os biomarcadores mais associados a desfechos de ansiedade e depressão em pacientes com traumatismo cranioencefálico leve; e \citeonline{Araujo2023} desenvolve uma aplicação web que torna a importância por permutação, o SHAP e o LIME acessíveis a usuários sem conhecimento de programação, o que reforça que a utilidade de uma explicação depende de seu destinatário. Em comum, esses trabalhos explicam um único modelo, ou comparam explicadores sobre um único modelo, em uma ou duas bases. Esta monografia parte desse ponto e pergunta se as explicações se mantêm quando o modelo muda, em muitas bases e com métricas quantitativas de concordância.
+% TODO: reintroduzir Saadi \& Salih (2025) e Sá \& Silva / Alzheimer (2024) após leitura dos PDFs e verificação de autores/dados (autores ainda provisórios na .bib).
+
+\item \textbf{Estudos teóricos e meta-analíticos.} O trabalho de \citeonline{Krishna2022} é central para esta monografia: cunha o termo \textit{disagreement problem} para o fenômeno de explicadores diferentes produzirem atribuições diferentes para a mesma predição, formaliza o desacordo em um \textit{framework} quantitativo com seis métricas de concordância e relata, em entrevistas com profissionais, que a maioria recorre a heurísticas \textit{ad hoc} para resolver as divergências. \citeonline{Thackshanaramana2026} oferece uma justificativa teórica para esse fenômeno: avaliando 24 \textit{datasets} tabulares com SHAP e correlação de Spearman, argumenta que a classe de hipótese sob a qual o modelo é treinado determina, por si só, quais \textit{features} serão consideradas importantes; modelos com performance preditiva idêntica podem produzir atribuições substancialmente diferentes (o \textit{Agreement Gap}), enquanto variantes de uma mesma classe concordam fortemente entre si. Essa observação reforça a relevância de comparar \textit{rankings} entre modelos como problema de pesquisa empírico. \citeonline{Salih2024} mostram que a ordem das \textit{features} mais importantes varia entre modelos de acurácia semelhante e propõem as métricas \textit{Normalized Movement Rate} (NMR) e \textit{Modified Index Position} (MIP) para quantificar e corrigir a instabilidade do \textit{ranking} sob colinearidade. \citeonline{BurkartHuber2021} e \citeonline{Nazir2025} oferecem taxonomias atualizadas dos métodos de XAI, e \cite{HealthcareXAI2025} aplica simultaneamente seis métricas de qualidade (fidelidade, simplicidade, consistência, robustez, precisão e cobertura) a cinco explicadores em dados tabulares de saúde, concluindo que nenhum método é dominante em todas as métricas. Por fim, \citeonline{Sengupta2025} propõem ExCIR/BlockCIR, uma métrica de atribuição ciente de correlação que reproduz \textit{rankings} com fração dos dados, relevante para esta pesquisa porque oferece um \textit{baseline} alternativo. Como pano de fundo metodológico, \citeonline{AasJullumLoland2021} demonstram que SHAP, na sua formulação clássica, produz valores enviesados quando as \textit{features} são correlacionadas, limitação que esta monografia considerará explicitamente.
+\end{itemize}
+
+\subsection{Posicionamento da Proposta} \label{subsec:posicionamento}
+
+À luz dos blocos discutidos, esta monografia se posiciona da seguinte forma. A pergunta de pesquisa, ``as \textit{features} mais importantes para predições com um modelo são as mesmas para outros?'', conecta-se diretamente ao \textit{disagreement problem} formalizado por \citeonline{Krishna2022} e à argumentação teórica de \citeonline{Thackshanaramana2026}, mas vai além de \citeonline{Hasan2024} ao adotar simultaneamente quatro escolhas metodológicas:
+
+\begin{enumerate}
+\item \textbf{Escala de \textit{datasets}.} Em vez de restringir-se a um ou a poucos \textit{datasets}, como fazem os estudos comparativos anteriores, a parte experimental utiliza muitos \textit{datasets} de classificação tabular obtidos do repositório OpenML, cobrindo diferentes dimensionalidades, domínios e níveis de correlação entre \textit{features}; a diversidade estrutural é tratada como variável de análise, e não como ruído.
+\item \textbf{Hiperparâmetros otimizados.} Cada modelo será treinado com hiperparâmetros otimizados por busca em validação, ao contrário das configurações \textit{default} adotadas por \citeonline{Hasan2024}. Isso garante que as comparações de importância reflitam o comportamento de modelos efetivamente competitivos, e não artefatos de subajuste.
+\item \textbf{Métricas quantitativas formais.} A concordância entre \textit{rankings} será aferida por correlação de Spearman, $\tau$ de Kendall e Jaccard@$k$ para $k \in \{3, 5, 10\}$ (Seção~\ref{subsec:metricas-ranking}), complementando a inspeção visual e qualitativa predominante na literatura empírica.
+\item \textbf{Dois eixos sistemáticos de comparação.} O experimento será estruturado em torno de dois eixos: (i) mesmo modelo, explicadores diferentes, que avalia se SHAP e LIME concordam quando aplicados ao mesmo classificador; (ii) mesmo explicador, modelos diferentes, que avalia se a importância atribuída por SHAP (ou LIME) se preserva ao mudar a classe de hipótese. Essa separação reproduz e generaliza o desenho usado em \citeonline{Salih2024} e \citeonline{Hasan2024}.
+\end{enumerate}
+
+Os trabalhos discutidos fundamentam também as três hipóteses testadas no estudo (Capítulo~\ref{Introducao}): a divergência entre explicadores para um mesmo modelo \cite{Krishna2022}, a maior concordância entre modelos da mesma classe de hipótese \cite{Thackshanaramana2026} e o efeito da correlação entre \textit{features} sobre as atribuições \cite{AasJullumLoland2021,Salih2024}. No Capítulo~\ref{resultado}, os resultados são confrontados com cada uma delas. A combinação desses quatro elementos pretende oferecer evidência empírica quantitativa para o desafio em aberto identificado por \citeonline{BurkartHuber2021} e dimensionado por \citeonline{Krishna2022}, contribuindo para que pesquisadores e profissionais da área possam tomar decisões informadas sobre quando, e quanto, confiar em uma explicação produzida por SHAP ou LIME.
+
 
 %================================================================
 \section{Fundamentação Teórica} \label{sec:fundamentacao}
@@ -209,7 +287,7 @@ A diferença fundamental entre os dois métodos pode ser resumida em uma frase: 
 \subsection{Métricas de Avaliação de Explicações} \label{subsec:metricas-avaliacao}
 %----------------------------------------------------------------
 
-Avaliar a qualidade de uma explicação produzida por um método XAI é um problema em aberto na literatura \cite{BurkartHuber2021,Salih2024}. \citeonline{HealthcareXAI2025} formalizam seis dimensões de qualidade (fidelidade, simplicidade, consistência, robustez, precisão e cobertura). Desta lista, esta monografia emprega apenas a fidelidade, que é a dimensão necessária para decidir se uma explicação representa o modelo explicado e, portanto, se seu \textit{ranking} pode ser comparado. Ela é usada como filtro antes da comparação de \textit{rankings} (Seção~\ref{sec:qualidade-explicacoes}). Na notação a seguir, $M_F$ denota o método de explicação avaliado (neste trabalho, SHAP ou LIME) e $X$, o conjunto de instâncias explicadas.
+Avaliar a qualidade de uma explicação produzida por um método XAI é um problema em aberto na literatura \cite{BurkartHuber2021,Salih2024}. \citeonline{HealthcareXAI2025} formalizam seis dimensões de qualidade (fidelidade, simplicidade, consistência, robustez, precisão e cobertura). Desta lista, esta monografia emprega a fidelidade, que é a dimensão necessária para decidir se uma explicação representa o modelo explicado e, portanto, se seu \textit{ranking} pode ser comparado. Ela é usada como filtro antes da comparação de \textit{rankings} (Seção~\ref{sec:qualidade-explicacoes}). Na notação a seguir, $M_F$ denota o método de explicação avaliado (neste trabalho, SHAP ou LIME) e $X$, o conjunto de instâncias explicadas.
 
 A fidelidade compara as probabilidades preditas pelo modelo original com as reconstruídas pelo método de explicação \cite{HealthcareXAI2025}:
 \begin{equation}
@@ -224,6 +302,13 @@ R^2 \;=\; 1 - \frac{\sum_{z} \pi_x(z)\,\big(f(z) - g(z)\big)^2}{\sum_{z} \pi_x(z
 \label{eq:r2-lime}
 \end{equation}
 em que a soma percorre os vizinhos $z$ gerados pelo LIME, $f(z)$ é a probabilidade dada pelo modelo, $\pi_x(z)$ é o peso de proximidade do vizinho em relação à instância $x$ e $\bar{f}$ é a média ponderada de $f(z)$. Um $R^2$ próximo de 1 indica que o modelo linear reproduz bem o modelo original naquela vizinhança; um $R^2$ baixo indica que a aproximação local não é confiável.
+
+As duas medidas anteriores avaliam se a explicação reproduz a saída do modelo. Uma pergunta complementar é se as \textit{features} apontadas como importantes são, de fato, aquelas de que a predição depende. As métricas Fidelidade$+$ e Fidelidade$-$, difundidas na literatura de explicabilidade de redes neurais de grafos \cite{Yuan2023}, respondem a essa pergunta por mascaramento: removem do dado de entrada as \textit{features} indicadas pela explicação e observam a mudança na predição. Na versão baseada em probabilidade,
+\begin{align}
+\text{Fid}+ &\;=\; \frac{1}{|X|} \sum_{i \in X} \Big( P_{\text{modelo}}(x_i) - P_{\text{modelo}}\big(x_i^{\setminus S_i}\big) \Big), \label{eq:fid-mais} \\
+\text{Fid}- &\;=\; \frac{1}{|X|} \sum_{i \in X} \Big( P_{\text{modelo}}(x_i) - P_{\text{modelo}}\big(x_i^{S_i}\big) \Big), \label{eq:fid-menos}
+\end{align}
+em que $S_i$ é o conjunto das \textit{features} indicadas como mais importantes para a instância $x_i$, $x_i^{\setminus S_i}$ é a instância com as \textit{features} de $S_i$ removidas e $x_i^{S_i}$ é a instância em que apenas as \textit{features} de $S_i$ são mantidas. Uma explicação fiel tem Fidelidade$+$ alta, pois remover as \textit{features} que ela aponta deve alterar bastante a predição, e Fidelidade$-$ baixa, pois manter apenas essas \textit{features} deve bastar para preservá-la. Em dados tabulares, \emph{remover} uma \textit{feature} significa substituí-la por um valor de referência, como a média do conjunto de treino. \citeonline{Yuan2023} definem as métricas com a probabilidade da classe verdadeira; neste trabalho, usa-se a probabilidade da classe predita, que é a classe que as explicações descrevem (Seção~\ref{sec:explicacoes}).
 
 %----------------------------------------------------------------
 \subsection{Métricas de Concordância entre \textit{Rankings} de \textit{Features}} \label{subsec:metricas-ranking}
@@ -255,80 +340,3 @@ A métrica varia em $[0, 1]$ e é particularmente útil para responder ``os mesm
 \end{itemize}
 
 Cabe notar que essas três métricas também aparecem em estudos recentes do \textit{disagreement problem}: \citeonline{Krishna2022} as utilizam (entre outras) para quantificar o desacordo entre explicadores, e \citeonline{Sengupta2025} as adotam para validar a métrica ExCIR contra SHAP em \textit{datasets} tabulares e de imagens.
-
-%================================================================
-\section{Trabalhos Relacionados} \label{sec:trabalhos-relacionados}
-%================================================================
-
-A literatura sobre comparação entre métodos de XAI pode ser organizada em três blocos complementares. O primeiro reúne os trabalhos fundacionais que introduziram os explicadores que dominam o campo hoje: \citeonline{LundbergLee2017} para SHAP e \citeonline{RibeiroSinghGuestrin2016} para LIME. O segundo bloco inclui estudos empíricos comparativos, que aplicam SHAP, LIME ou outros explicadores a um ou mais modelos em domínios específicos e contrastam seus resultados \cite{Hasan2024,Givisis2025}. O terceiro bloco compreende estudos teóricos e meta-analíticos que formalizam o problema da divergência entre explicadores e propõem métricas para avaliá-la \cite{Krishna2022,Thackshanaramana2026,Salih2024,BurkartHuber2021,Nazir2025,HealthcareXAI2025,Sengupta2025,AasJullumLoland2021}. A Tabela~\ref{tab:trabalhos-relacionados} sintetiza os principais trabalhos que orientaram esta pesquisa, destacando a unidade experimental (\textit{dataset}/domínio), os modelos empregados, as métricas de comparação e a principal conclusão de cada estudo.
-
-\begingroup
-\small
-\begin{longtable}{|p{2.6cm}|p{2.2cm}|p{2.0cm}|p{2.0cm}|p{3.6cm}|}
-\caption{Síntese dos principais trabalhos relacionados.}
-\label{tab:trabalhos-relacionados} \\
-\hline
-Trabalho & Domínio / \textit{Datasets} & Modelos & Métricas & Conclusão / Lacuna \\
-\hline
-\endfirsthead
-\multicolumn{5}{c}{\tablename\ \thetable\ -- \textit{continuação}} \\
-\hline
-Trabalho & Domínio / \textit{Datasets} & Modelos & Métricas & Conclusão / Lacuna \\
-\hline
-\endhead
-\hline
-\multicolumn{5}{r}{\textit{continua na próxima página}} \\
-\endfoot
-\hline
-\endlastfoot
-Lundberg \& Lee (2017) & Diversos & Vários & Eficiência, consistência (axiomas) & Define SHAP como única atribuição aditiva consistente \\
-\hline
-Ribeiro et al. (2016) & Texto, imagem, tabular & Caixa-preta genérico & Fidelidade local, \textit{user studies} & Define LIME como aproximação local; sem garantia global \\
-\hline
-Burkart \& Huber (2021) & Survey & N/A (taxonomia) & Discute fidelidade, estabilidade, compreensibilidade & Aponta avaliação de explicações como ``desafio em aberto'' \\
-\hline
-Aas, Jullum \& Løland (2021) & Sintéticos e reais & SHAP (variantes) & Erro de aproximação & Mostra viés do SHAP sob \textit{features} dependentes \\
-\hline
-Krishna et al. (2024) & 4 \textit{datasets} reais (COMPAS, German Credit, AG\_News, ImageNet) & 6 modelos & \textit{Framework} formal de \textit{disagreement} (6 métricas de concordância) & A maioria dos profissionais recorre a heurísticas \textit{ad hoc} diante do desacordo entre explicadores \\
-\hline
-Thackshanaramana (2026) & 24 \textit{datasets} tabulares (+ MNIST prelim.) & Redes neurais, árvores, 6 variantes lineares & Correlação de Spearman, \textit{Explanation Reliability Score} & Classe de hipótese determina o desacordo: divergência entre classes, concordância intra-classe (\textit{Agreement Gap}) \\
-\hline
-Hasan (2023) & Telco Customer Churn & 6 modelos & Inspeção visual de \textit{top features} e tempo de execução & Ambos explicam bem; SHAP teoricamente superior, mas KernelSHAP é lento; sem métrica quantitativa de concordância \\
-\hline
-Salih et al. (2024) & UK Biobank (infarto), Airline Satisfaction (Kaggle) & DT, LR, LGBM, SVC & NMR, MIP, ordem do \textit{ranking} & \textit{Ranking} varia entre modelos com acurácia similar; SHAP/LIME vulneráveis à colinearidade \\
-\hline
-Givisis et al. (2025) & Campo eletromagnético urbano & Modelos de ML & SHAP, LIME & XAI como ferramenta de governança e regulação ambiental \\
-\hline
-% TODO: linha pendente de verificação (PDF não lido; autores provisórios na .bib).
-% Saadi \& Salih (2025) & Detecção de intrusão & XGBoost, TabNet & Estabilidade, coerência global & XGBoost + SHAP é mais estável que TabNet + LIME \\
-% \hline
-Nazir et al. (2025) & Survey & N/A (taxonomia) & \textit{Trade-offs} (custo, fidelidade, flexibilidade) & Taxonomia de \textit{feature attribution}; evidencia \textit{trade-off} entre fidelidade e custo computacional \\
-\hline
-Qureshi et al. (2025) & 4 \textit{datasets} médicos tabulares & RF (primário) + 5 explicadores & 6 métricas (fidelidade, consistência, robustez, etc.) & SHAP com fidelidade perfeita no RF; nenhum método domina em todas as métricas \\
-\hline
-Sengupta et al. (2025) & 11 \textit{datasets} OpenML, MNIST, CIFAR-10, sintéticos & NN, CNN, SVM & Spearman, Kendall-$\tau$, Jaccard@$k$ & Propõe ExCIR/BlockCIR, atribuição ciente de correlação \\
-\hline
-\end{longtable}
-\endgroup
-
-\begin{itemize}
-\item \textbf{Trabalhos fundacionais.} \citeonline{LundbergLee2017} estabelecem SHAP como a única decomposição aditiva que satisfaz simultaneamente eficiência, simetria, \textit{dummy} e linearidade, propriedades herdadas dos valores de Shapley. \citeonline{RibeiroSinghGuestrin2016} apresentam LIME como uma aproximação local por modelo substituto, com a virtude de ser \textit{model-agnostic} e a contrapartida de não oferecer garantias formais. Esses dois trabalhos definem os paradigmas comparados nesta monografia: decomposição axiomática \textit{versus} aproximação local.
-
-\item \textbf{Estudos empíricos comparativos.} O trabalho mais próximo desta monografia é \citeonline{Hasan2024}, que aplica SHAP e LIME a seis modelos de classificação no \textit{dataset} Telco Customer Churn e compara as \textit{top features} retornadas por inspeção visual e tempo de execução. Suas conclusões (concordância parcial no topo do \textit{ranking} e divergência na cauda) são confrontadas com os resultados desta monografia no Capítulo~\ref{resultado}. Contudo, o trabalho apresenta três limitações significativas que esta monografia visa endereçar: (i) restringe-se a um único \textit{dataset}, comprometendo a generalização; (ii) não emprega métricas quantitativas formais para concordância de \textit{rankings}; (iii) não otimiza hiperparâmetros, o que pode mascarar a importância real das \textit{features}. Em um domínio aplicado distinto, \citeonline{Givisis2025} empregam SHAP e LIME para interpretar modelos de predição de campo eletromagnético em áreas urbanas, ilustrando o papel da explicabilidade como instrumento de governança e regulação ambiental. No contexto da própria UFOP, trabalhos de conclusão de curso recentes aplicaram esses explicadores a problemas específicos: \citeonline{Taveira2024} aplica LIME e SHAP a modelos de Random Forest nas bases Iris e Diabetes e compara qualitativamente as explicações dos dois métodos; \citeonline{Almeida2025} utiliza XGBoost e SHAP para identificar os biomarcadores mais associados a desfechos de ansiedade e depressão em pacientes com traumatismo cranioencefálico leve; e \citeonline{Araujo2023} desenvolve uma aplicação web que torna a importância por permutação, o SHAP e o LIME acessíveis a usuários sem conhecimento de programação, o que reforça que a utilidade de uma explicação depende de seu destinatário. Em comum, esses trabalhos explicam um único modelo, ou comparam explicadores sobre um único modelo, em uma ou duas bases. Esta monografia parte desse ponto e pergunta se as explicações se mantêm quando o modelo muda, em muitas bases e com métricas quantitativas de concordância.
-% TODO: reintroduzir Saadi \& Salih (2025) e Sá \& Silva / Alzheimer (2024) após leitura dos PDFs e verificação de autores/dados (autores ainda provisórios na .bib).
-
-\item \textbf{Estudos teóricos e meta-analíticos.} O trabalho de \citeonline{Krishna2022} é central para esta monografia: cunha o termo \textit{disagreement problem} para o fenômeno de explicadores diferentes produzirem atribuições diferentes para a mesma predição, formaliza o desacordo em um \textit{framework} quantitativo com seis métricas de concordância e relata, em entrevistas com profissionais, que a maioria recorre a heurísticas \textit{ad hoc} para resolver as divergências. \citeonline{Thackshanaramana2026} oferece uma justificativa teórica para esse fenômeno: avaliando 24 \textit{datasets} tabulares com SHAP e correlação de Spearman, argumenta que a classe de hipótese sob a qual o modelo é treinado determina, por si só, quais \textit{features} serão consideradas importantes; modelos com performance preditiva idêntica podem produzir atribuições substancialmente diferentes (o \textit{Agreement Gap}), enquanto variantes de uma mesma classe concordam fortemente entre si. Essa observação reforça a relevância de comparar \textit{rankings} entre modelos como problema de pesquisa empírico. \citeonline{Salih2024} mostram que a ordem das \textit{features} mais importantes varia entre modelos de acurácia semelhante e propõem as métricas \textit{Normalized Movement Rate} (NMR) e \textit{Modified Index Position} (MIP) para quantificar e corrigir a instabilidade do \textit{ranking} sob colinearidade. \citeonline{BurkartHuber2021} e \citeonline{Nazir2025} oferecem taxonomias atualizadas dos métodos de XAI, e \cite{HealthcareXAI2025} aplica simultaneamente seis métricas de qualidade (fidelidade, simplicidade, consistência, robustez, precisão e cobertura) a cinco explicadores em dados tabulares de saúde, concluindo que nenhum método é dominante em todas as métricas. Por fim, \citeonline{Sengupta2025} propõem ExCIR/BlockCIR, uma métrica de atribuição ciente de correlação que reproduz \textit{rankings} com fração dos dados, relevante para esta pesquisa porque oferece um \textit{baseline} alternativo. Como pano de fundo metodológico, \citeonline{AasJullumLoland2021} demonstram que SHAP, na sua formulação clássica, produz valores enviesados quando as \textit{features} são correlacionadas, limitação que esta monografia considerará explicitamente.
-\end{itemize}
-
-\subsection{Posicionamento da Proposta} \label{subsec:posicionamento}
-
-À luz dos blocos discutidos, esta monografia se posiciona da seguinte forma. A pergunta de pesquisa, ``as \textit{features} mais importantes para predições com um modelo são as mesmas para outros?'', conecta-se diretamente ao \textit{disagreement problem} formalizado por \citeonline{Krishna2022} e à argumentação teórica de \citeonline{Thackshanaramana2026}, mas vai além de \citeonline{Hasan2024} ao adotar simultaneamente quatro escolhas metodológicas:
-
-\begin{enumerate}
-\item \textbf{Escala de \textit{datasets}.} Em vez de restringir-se a um ou a poucos \textit{datasets}, como fazem os estudos comparativos anteriores, a parte experimental utiliza muitos \textit{datasets} de classificação tabular obtidos do repositório OpenML, cobrindo diferentes dimensionalidades, domínios e níveis de correlação entre \textit{features}; a diversidade estrutural é tratada como variável de análise, e não como ruído.
-\item \textbf{Hiperparâmetros otimizados.} Cada modelo será treinado com hiperparâmetros otimizados por busca em validação, ao contrário das configurações \textit{default} adotadas por \citeonline{Hasan2024}. Isso garante que as comparações de importância reflitam o comportamento de modelos efetivamente competitivos, e não artefatos de subajuste.
-\item \textbf{Métricas quantitativas formais.} A concordância entre \textit{rankings} será aferida por correlação de Spearman, $\tau$ de Kendall e Jaccard@$k$ para $k \in \{3, 5, 10\}$ (Seção~\ref{subsec:metricas-ranking}), complementando a inspeção visual e qualitativa predominante na literatura empírica.
-\item \textbf{Dois eixos sistemáticos de comparação.} O experimento será estruturado em torno de dois eixos: (i) mesmo modelo, explicadores diferentes, que avalia se SHAP e LIME concordam quando aplicados ao mesmo classificador; (ii) mesmo explicador, modelos diferentes, que avalia se a importância atribuída por SHAP (ou LIME) se preserva ao mudar a classe de hipótese. Essa separação reproduz e generaliza o desenho usado em \citeonline{Salih2024} e \citeonline{Hasan2024}.
-\end{enumerate}
-
-Os trabalhos discutidos fundamentam também as três hipóteses testadas no estudo (Capítulo~\ref{Introducao}): a divergência entre explicadores para um mesmo modelo \cite{Krishna2022}, a maior concordância entre modelos da mesma classe de hipótese \cite{Thackshanaramana2026} e o efeito da correlação entre \textit{features} sobre as atribuições \cite{AasJullumLoland2021,Salih2024}. No Capítulo~\ref{resultado}, os resultados são confrontados com cada uma delas. A combinação desses quatro elementos pretende oferecer evidência empírica quantitativa para o desafio em aberto identificado por \citeonline{BurkartHuber2021} e dimensionado por \citeonline{Krishna2022}, contribuindo para que pesquisadores e profissionais da área possam tomar decisões informadas sobre quando, e quanto, confiar em uma explicação produzida por SHAP ou LIME.

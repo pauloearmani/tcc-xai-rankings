@@ -38,3 +38,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# cache intermediário das análises extras
+experimentos/tabelas/fid_cache/

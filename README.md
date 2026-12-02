@@ -35,6 +35,7 @@ python pipeline/baixar_bases.py          # 14 bases da lista original
 python pipeline/baixar_bases.py --cc18   # bases do OpenML-CC18 com até 60 features
 python pipeline/rodar.py                 # treino, explicações e métricas (algumas horas)
 python pipeline/analisar.py              # tabelas e figuras
+python pipeline/analises_extras.py       # Fid+/Fid-, referência trivial, estabilidade e sensibilidade (~1 h)
 python pipeline/gerar_latex.py           # tabelas e números usados na monografia
 ```
 

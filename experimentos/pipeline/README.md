@@ -12,6 +12,8 @@ O código implementa o Cap. 3 (Materiais e Métodos) da monografia, seção por 
 | `concordancia.py` | Spearman, Kendall, Jaccard@k | 3.8 |
 | `rodar.py` | Executa tudo, base por base, com cache | 3.1 |
 | `analisar.py` | Junta tudo em tabelas e figuras (eixos 1 e 2) | 3.7, 3.9 |
+| `analises_extras.py` | Fid+/Fid-, referência trivial, estabilidade entre sementes e sensibilidade ao piso | 3.6, 3.9 |
+| `gerar_latex.py` | Gera as tabelas e os números (macros `\res...`) incluídos na monografia | 3.10 |
 
 ## Como rodar no Mac
 
