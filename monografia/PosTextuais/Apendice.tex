@@ -3,18 +3,16 @@
 %-------------------------------------------------------------
 
 \begin{apendicesenv}
-\partapendices  % Indica o início dos Apendices
+\partapendices
 
-\chapter{Diferença entre Anexo e Apêndice}
+\chapter{Tabelas Complementares} \label{ap:tabelas}
 
+Este apêndice reúne as tabelas completas que sustentam afirmações do Capítulo~\ref{resultado}: os hiperparâmetros escolhidos na busca em grade (Tabela~\ref{tab:apendice-hiperparametros}), a fidelidade local do LIME por base e modelo (Tabela~\ref{tab:apendice-fidelidade}) e a concordância entre SHAP e LIME por base e modelo (Tabela~\ref{tab:apendice-eixo1}).
 
-Os apêndices ``São textos ou documentos elaborados pelo autor, a fim de complementarem sua argumentação, sem prejuízo da unidade nuclear do trabalho'' \cite{NBR14724:2011}. Podem ser incluídos nos apêndices:  os questionários da pesquisas, as tabulação de dados, ilustrações e outros documentos que necessariamente foram preparados pelo autor. Já os anexos, em conformidade com a norma \cite{NBR14724:2011}``são textos ou documentos não elaborados pelo autor, que servem de fundamentação, comprovação ou ilustração à parte do trabalho'', como por exemplo leis, ilustrações, demonstrações de formulas, tabulações de dados de trabalhos referenciados, etc.
+\input{../experimentos/tabelas/latex/apendice_hiperparametros}
 
+\input{../experimentos/tabelas/latex/apendice_fidelidade}
 
-
-\chapter{Formatação}
-
-Os apêndices devem ser identificados por letras maiúsculas consecutivas (APÊNDICE A, APÊNDICE B, etc), travessão e os respectivos títulos, devendo estar
-centralizados na folha. 
+\input{../experimentos/tabelas/latex/apendice_eixo1}
 
 \end{apendicesenv}

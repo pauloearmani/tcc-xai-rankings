@@ -27,6 +27,11 @@ import config
 
 SAIDA = config.PASTA_TABELAS / "latex"
 MODELOS = config.MODELOS
+
+
+def R(m):
+    """Sigla do modelo nas tabelas (RL para a Regressão Logística)."""
+    return config.ROTULOS.get(m, m)
 ARVORES = {"RF", "XGB", "LGBM"}
 
 
@@ -34,7 +39,10 @@ def f(x, casas=2):
     """Número com vírgula decimal; traço para ausente."""
     if x is None or (isinstance(x, float) and np.isnan(x)):
         return "--"
-    return f"{x:.{casas}f}".replace(".", "{,}")
+    t = f"{x:.{casas}f}".replace(".", "{,}")
+    if t.startswith("-"):
+        t = "$-$" + t[1:] if t.strip("-0{,}") else t[1:]   # sinal de menos tipográfico; "-0,00" vira "0,00"
+    return t
 
 
 def esc(t):
@@ -52,6 +60,12 @@ def carregar():
     conc = pd.read_csv(config.PASTA_TABELAS / "concordancia.csv")
     principal = conc[conc.filtro_fidelidade & conc.comparavel]
     return carac, desemp, fid, conc, principal
+
+
+def nome_base(b):
+    """Nome da base com pontos de quebra (nomes longos não estouram a coluna)."""
+    nome = re.sub(r"([a-z])([A-Z])", r"\1\\allowbreak{}\2", str(b))
+    return esc(nome).replace("\\_", "\\_\\allowbreak{}").replace("-", "-\\allowbreak{}")
 
 
 def tab_caracterizacao(carac):
@@ -91,7 +105,7 @@ def tab_desempenho(desemp, bl=None):
         if maj is not None:
             cel.append(f(maj.get(base, np.nan)))
         linhas.append(f"{esc(base)} & " + " & ".join(cel) + r" \\")
-    cols = MODELOS + (["Maj."] if maj is not None else [])
+    cols = [R(m) for m in MODELOS] + (["Maj."] if maj is not None else [])
     leg = (" A coluna Maj. traz o \\textit{F1} macro de um classificador que prediz sempre a classe majoritária do treino."
            if maj is not None else "")
     escrever("desempenho.tex", "\n".join([
@@ -129,12 +143,12 @@ def matriz_eixo2(principal, explicador):
                 cel.append(f(val(m1, m2, "spearman")))
             else:
                 cel.append(f(val(m1, m2, "jaccard@5")))
-        linhas.append(f"{m1} & " + " & ".join(cel) + r" \\")
+        linhas.append(f"{R(m1)} & " + " & ".join(cel) + r" \\")
     escrever(f"eixo2_{explicador.lower()}.tex", "\n".join([
         r"\begin{table}[htb]", r"\centering",
         rf"\caption{{Eixo 2 com {explicador}: concordância entre pares de modelos, média entre bases. Acima da diagonal, Spearman; abaixo, Jaccard@5.}}\label{{tab:eixo2-{explicador.lower()}}}",
         r"\begin{tabular}{l " + "c " * len(MODELOS) + "}", r"\hline",
-        " & " + " & ".join(MODELOS) + r" \\", r"\hline", *linhas, r"\hline",
+        " & " + " & ".join(R(m) for m in MODELOS) + r" \\", r"\hline", *linhas, r"\hline",
         r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
     return nbases
 
@@ -147,9 +161,9 @@ def tab_eixo1(principal):
     nomes = {"SHAPxLIME": "SHAP $\\times$ LIME", "SHAPxCOEF": "SHAP $\\times$ coef.",
              "LIMExCOEF": "LIME $\\times$ coef."}
     linhas = []
-    for (m, p) in media.index:
+    for (m, p) in sorted(media.index, key=lambda t: (MODELOS.index(t[0]), t[1])):
         linhas.append(
-            f"{m} & {nomes.get(p, p)} & {f(media.loc[(m, p), 'spearman'])} ({f(dp.loc[(m, p), 'spearman'])}) & "
+            f"{R(m)} & {nomes.get(p, p)} & {f(media.loc[(m, p), 'spearman'])} ({f(dp.loc[(m, p), 'spearman'])}) & "
             f"{f(media.loc[(m, p), 'kendall'])} & {f(media.loc[(m, p), 'jaccard@5'])} & {int(n.loc[(m, p)])} \\\\")
     escrever("eixo1.tex", "\n".join([
         r"\begin{table}[htb]", r"\centering",
@@ -167,7 +181,7 @@ def tab_fidelidade(fid, conc):
         if sub is None:
             continue
         excl = int(((sub.lime_frac_acima_limiar * config.N_EXPLICAR) < 10).sum())
-        linhas.append(f"{m} & {f(sub.lime_r2_mediana.median())} & {f(100 * sub.lime_frac_acima_limiar.mean(), 0)} & {excl} de {len(sub)} \\\\")
+        linhas.append(f"{R(m)} & {f(sub.lime_r2_mediana.median())} & {f(100 * sub.lime_frac_acima_limiar.mean(), 0)} & {excl} de {len(sub)} \\\\")
     escrever("fidelidade.tex", "\n".join([
         r"\begin{table}[htb]", r"\centering",
         rf"\caption{{Fidelidade do LIME por modelo: mediana entre bases do $R^2$ local mediano, percentual médio de instâncias com $R^2 \geq {f(config.LIMIAR_FIDELIDADE_LIME_R2, 1)}$ e bases em que a explicação foi descartada.}}\label{{tab:fidelidade}}",
@@ -239,7 +253,7 @@ def numeros(carac, desemp, principal, conc=None):
         pb = pb.merge(carac[["base", "corr_abs_media"]], on="base").dropna()
         if len(pb) >= 6:
             r = spearmanr(pb.corr_abs_media, pb.conc)
-            mac[f"HTres{exp}Rho"] = f(r.statistic).replace("-", "$-$")
+            mac[f"HTres{exp}Rho"] = f(r.statistic)
             mac[f"HTres{exp}P"] = "= " + f(r.pvalue, 3) if r.pvalue >= 0.001 else "< 0{,}001"
         else:
             mac[f"HTres{exp}Rho"], mac[f"HTres{exp}P"] = "--", "--"
@@ -309,7 +323,7 @@ def tab_fid_mascara(fid, desemp, fidl, mac):
         if m not in g.index.get_level_values(0):
             continue
         cel = [f(g.loc[(m, s), "fid_mais"]) for s in sels] + [f(g.loc[(m, s), "fid_menos"]) for s in sels]
-        linhas.append(f"{m} & " + " & ".join(cel) + r" \\")
+        linhas.append(f"{R(m)} & " + " & ".join(cel) + r" \\")
     tot = fid.groupby("selecao")[["fid_mais", "fid_menos"]].mean()
     linhas.append(r"\hline Média & " + " & ".join(
         [f(tot.loc[s, "fid_mais"]) for s in sels] + [f(tot.loc[s, "fid_menos"]) for s in sels]) + r" \\")
@@ -361,7 +375,7 @@ def tab_estabilidade(est, desemp, mac):
                 cel.append(f"{f(media.loc[(m, e)])} ({f(dp.loc[(m, e)])})")
             else:
                 cel.append("--")
-        linhas.append(f"{m} & " + " & ".join(cel) + r" \\")
+        linhas.append(f"{R(m)} & " + " & ".join(cel) + r" \\")
     escrever("estabilidade.tex", "\n".join([
         r"\begin{table}[htb]", r"\centering",
         r"\caption{Estabilidade entre sementes: correlação de Spearman entre os \textit{rankings} globais de um mesmo modelo e explicador obtidos com sementes diferentes, média entre bases (desvio-padrão entre parênteses).}\label{tab:estabilidade}",
@@ -416,7 +430,7 @@ def estudo_caso(base, desemp, principal, fidl, mac, k=5):
         r"\begin{table}[htb]", r"\centering", r"\footnotesize",
         rf"\caption{{Estudo de caso, base {esc(base)}: as {k} \textit{{features}} mais importantes segundo o SHAP para cada modelo (média das importâncias globais entre as sementes).}}\label{{tab:estudo-caso}}",
         r"\begin{tabular}{c " + r">{\raggedright\arraybackslash}p{2.45cm} " * len(cols) + "}", r"\hline",
-        r"Posição & " + " & ".join(cols) + r" \\", r"\hline",
+        r"Posição & " + " & ".join(R(m) for m in cols) + r" \\", r"\hline",
         *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
 
     d = desemp[desemp.base == base]
@@ -432,6 +446,241 @@ def estudo_caso(base, desemp, principal, fidl, mac, k=5):
     s0 = fidl[(fidl.base == base)].groupby("modelo").lime_frac_acima_limiar.mean()
     mac["CasoLIMEDescartados"] = str(int((s0 * config.N_EXPLICAR < 10).sum()))
     return cols, top1, pares
+
+
+def tab_colinearidade(principal, carac, vif, mac):
+    """H3 com outras medidas de colinearidade (VIF), além da correlação média."""
+    medidas = [("corr_abs_media", r"$|r|$ médio (numéricas)", carac[["base", "corr_abs_media"]]),
+               ("vif_medio_num", "VIF médio (numéricas)", vif),
+               ("vif_top5_num", "Média dos 5 maiores VIF (numéricas)", vif),
+               ("vif_medio_todas", "VIF médio (todas)", vif),
+               ("vif_top5_todas", "Média dos 5 maiores VIF (todas)", vif)]
+    linhas = []
+    for col, rotulo, tab in medidas:
+        cel = []
+        for exp in ["SHAP", "LIME"]:
+            e2 = principal[(principal.eixo == 2) & (principal.explicador == exp)]
+            pb = e2.groupby("base").spearman.mean().rename("conc").reset_index()
+            pb = pb.merge(tab[["base", col]], on="base").replace([np.inf, -np.inf], np.nan).dropna()
+            if len(pb) >= 6:
+                r = spearmanr(pb[col], pb.conc)
+                rho, pv = r.statistic, r.pvalue
+            else:
+                rho, pv = np.nan, np.nan
+            cel += [f(rho), "$" + valor_p(pv).replace("= ", "") + "$", str(len(pb))]
+            chave = {"corr_abs_media": "Corr", "vif_medio_num": "VifMedNum", "vif_top5_num": "VifTopNum",
+                     "vif_medio_todas": "VifMedTodas", "vif_top5_todas": "VifTopTodas"}[col]
+            mac[f"HTres{exp}{chave}Rho"], mac[f"HTres{exp}{chave}P"], mac[f"HTres{exp}{chave}N"] = \
+                f(rho), valor_p(pv), str(len(pb))
+        linhas.append(f"{rotulo} & " + " & ".join(cel) + r" \\")
+    escrever("colinearidade.tex", "\n".join([
+        r"\begin{table}[htb]", r"\centering", r"\small",
+        r"\caption{Hipótese~3 com diferentes medidas de colinearidade: correlação de Spearman, calculada entre as bases, entre a medida e a concordância média entre modelos, com o valor $p$ e o número de bases. Numéricas: apenas \textit{features} numéricas; todas: inclui as categóricas, codificadas por \textit{one-hot encoding} sem uma das colunas.}\label{tab:colinearidade}",
+        r"\begin{tabular}{l c c c c c c}", r"\hline",
+        r" & \multicolumn{3}{c}{SHAP} & \multicolumn{3}{c}{LIME} \\",
+        r"Medida & $\rho$ & $p$ & Bases & $\rho$ & $p$ & Bases \\", r"\hline",
+        *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
+
+
+def tab_sensibilidade_tolerancia(sens, mac):
+    linhas = []
+    for r in sens.itertuples():
+        tol = "sem tolerância" if np.isnan(r.tolerancia) else f(r.tolerancia)
+        pv = valor_p(r.p_wilcoxon).replace("= ", "")
+        linhas.append(f"{tol} & {r.explicador} & {int(r.bases_comparadas)} & {f(r.intra_arvores)} & "
+                      f"{f(r.entre_familias)} & ${pv}$" + r" \\")
+    escrever("sensibilidade_tolerancia.tex", "\n".join([
+        r"\begin{table}[htb]", r"\centering",
+        r"\caption{Sensibilidade da Hipótese~2 à tolerância de desempenho, com piso de 0,60: Spearman médio entre pares de modelos de árvores (intra) e entre pares de famílias diferentes (entre), e valor $p$ do teste de Wilcoxon pareado por base.}\label{tab:sens-tolerancia}",
+        r"\begin{tabular}{c c c c c c}", r"\hline",
+        r"Tolerância & Explicador & Bases & Intra & Entre & $p$ \\", r"\hline",
+        *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
+    mac["SensTolMaxP"] = valor_p(sens.p_wilcoxon.max())
+    sem = sens[sens.tolerancia.isna()]
+    for e in ["SHAP", "LIME"]:
+        q = sem[sem.explicador == e]
+        if len(q):
+            mac[f"SensTolSem{e}Intra"], mac[f"SensTolSem{e}Entre"] = f(q.intra_arvores.iloc[0]), f(q.entre_familias.iloc[0])
+            mac[f"SensTolSem{e}N"] = str(int(q.bases_comparadas.iloc[0]))
+
+
+def _longtable(nome, colspec, caption, label, cab, linhas, pequeno=True):
+    escrever(nome, "\n".join([
+        (r"{\small" if pequeno else "{") + r"\setlength{\LTcapwidth}{\textwidth}",
+        r"\begin{longtable}{" + colspec + "}",
+        r"\caption{" + caption + r"}\label{" + label + r"} \\",
+        r"\hline", cab, r"\hline \endfirsthead",
+        r"\hline " + cab + r" \hline \endhead",
+        r"\hline \endfoot",
+        *linhas,
+        r"\end{longtable}", r"}", r"\vspace{-1.5em}", r"\fonte{Elaborada pelo autor.}", ""]))
+
+
+def apendice_hiperparametros(hp):
+    """Hiperparâmetros escolhidos na busca, por base e modelo."""
+    def txt(m, p):
+        p = json.loads(p)
+        if m == "LR":
+            return "$C$ = " + f"{p['C']:g}".replace(".", "{,}")
+        if m == "RF":
+            prof = "sem limite" if p.get("max_depth") is None else str(p["max_depth"])
+            return f"{prof}; {p['min_samples_leaf']}"
+        if m in ("XGB",):
+            return f"{p['max_depth']}; {p['learning_rate']:g}".replace(".", "{,}")
+        if m == "LGBM":
+            return f"{p['num_leaves']}; {p['learning_rate']:g}".replace(".", "{,}")
+        if m == "MLP":
+            camadas = "(" + ", ".join(str(c) for c in p["hidden_layer_sizes"]) + ")"
+            alpha = {1e-4: r"$10^{-4}$", 1e-2: r"$10^{-2}$"}.get(p["alpha"], f"{p['alpha']:g}")
+            return f"{camadas}; {alpha}"
+        return esc(json.dumps(p))
+    linhas = []
+    for base, g in hp.groupby("base"):
+        d = dict(zip(g.modelo, g.params))
+        linhas.append(f"{nome_base(base)} & " + " & ".join(txt(m, d[m]) if m in d else "--" for m in MODELOS) + r" \\")
+    cab = "Base & " + " & ".join(R(m) for m in MODELOS) + r" \\"
+    _longtable("apendice_hiperparametros.tex", r">{\raggedright\arraybackslash}p{4.4cm} c c c c c",
+               r"Hiperparâmetros escolhidos na busca em grade, por base e modelo. RL: inverso da regularização ($C$); RF: profundidade máxima e mínimo de instâncias por folha; XGB: profundidade máxima e taxa de aprendizado; LGBM: número máximo de folhas e taxa de aprendizado; MLP: camadas ocultas e regularização L2.",
+               "tab:apendice-hiperparametros", cab, linhas)
+
+
+def apendice_fidelidade(fidl, carac):
+    """Percentual de instâncias com R2 do LIME acima do limiar, por base e modelo (média das sementes)."""
+    g = fidl.groupby(["base", "modelo"]).lime_frac_acima_limiar.mean().unstack()
+    cat = dict(zip(carac.base, carac.n_categoricas))
+    linhas = []
+    for base in sorted(g.index):
+        cel = []
+        for m in MODELOS:
+            v = g.loc[base, m] if m in g.columns else np.nan
+            t = f(100 * v, 0)
+            cel.append(t + ("$^{\\dagger}$" if not np.isnan(v) and v * config.N_EXPLICAR < 10 else ""))
+        linhas.append(f"{nome_base(base)} & {int(cat.get(base, 0))} & " + " & ".join(cel) + r" \\")
+    cab = "Base & Cat. & " + " & ".join(R(m) for m in MODELOS) + r" \\"
+    _longtable("apendice_fidelidade.tex", r">{\raggedright\arraybackslash}p{5.0cm} c c c c c c",
+               r"Percentual de instâncias em que o modelo local do LIME atingiu $R^2 \geq 0{,}5$, por base e modelo (média das cinco sementes). Cat.: número de \textit{features} categóricas. O símbolo $\dagger$ indica percentual abaixo de 10\%, limite abaixo do qual a explicação é descartada.",
+               "tab:apendice-fidelidade", cab, linhas)
+
+
+def apendice_eixo1(principal, carac):
+    """Spearman entre SHAP e LIME por base e modelo."""
+    e1 = principal[(principal.eixo == 1) & (principal.par == "SHAPxLIME")]
+    g = e1.groupby(["base", "modelo"]).spearman.mean().unstack()
+    cat = dict(zip(carac.base, carac.n_categoricas))
+    ordem = sorted(g.index, key=lambda b: (cat.get(b, 0) > 0, b))
+    linhas, grupo = [], None
+    for base in ordem:
+        tem = cat.get(base, 0) > 0
+        if tem != grupo:
+            titulo = "Bases com \\textit{features} categóricas" if tem else "Bases apenas numéricas"
+            linhas.append(r"\multicolumn{" + str(len(MODELOS) + 2) + r"}{l}{\textit{" + titulo + r"}} \\")
+            grupo = tem
+        media = g.loc[base].mean()
+        linhas.append(f"{nome_base(base)} & " + " & ".join(f(g.loc[base, m]) if m in g.columns else "--" for m in MODELOS)
+                      + f" & {f(media)}" + r" \\")
+    cab = "Base & " + " & ".join(R(m) for m in MODELOS) + r" & Média \\"
+    _longtable("apendice_eixo1.tex", r">{\raggedright\arraybackslash}p{5.0cm} c c c c c c",
+               r"Correlação de Spearman entre os \textit{rankings} do SHAP e do LIME, por base e modelo (média das sementes), separando as bases apenas numéricas das bases com \textit{features} categóricas. O traço indica modelo fora do critério de desempenho ou explicação do LIME descartada pelo filtro de fidelidade.",
+               "tab:apendice-eixo1", cab, linhas)
+
+
+def lime_discretizado(fid, principal, carac, mac):
+    """Compara o LIME do experimento principal com o LIME com discretização (lime_discretizado.py)."""
+    pasta = config.RAIZ / "tabelas_lime_disc"
+    if not (pasta / "concordancia.csv").exists():
+        return False
+    conc_d = pd.read_csv(pasta / "concordancia.csv")
+    fid_d = pd.read_csv(pasta / "fidelidade.csv")
+    desemp_d = pd.read_csv(pasta / "desempenho.csv")
+    princ_d = conc_d[conc_d.filtro_fidelidade & conc_d.comparavel]
+    fm = {"Orig": ler_extra("fid_mascara.csv")}
+    fm["Disc"] = pd.read_csv(pasta / "fid_mascara.csv") if (pasta / "fid_mascara.csv").exists() else None
+    validas = set(desemp_d[desemp_d.base_valida].base)
+
+    def resumo(fl, pr, fmask):
+        g = fl.groupby(["base", "modelo"])[["lime_r2_mediana", "lime_frac_acima_limiar"]].mean()
+        e1 = pr[(pr.eixo == 1) & (pr.par == "SHAPxLIME")].groupby(["base", "modelo"]).spearman.mean()
+        out = {}
+        for m in MODELOS:
+            sub = g.xs(m, level="modelo")
+            r = {"r2": sub.lime_r2_mediana.median(),
+                 "desc": int(((sub.lime_frac_acima_limiar * config.N_EXPLICAR) < 10).sum()),
+                 "n": len(sub),
+                 "e1": e1.xs(m, level="modelo").mean() if m in e1.index.get_level_values("modelo") else np.nan}
+            if fmask is not None:
+                q = fmask[(fmask.modelo == m) & (fmask.selecao == "LIME") & fmask.base.isin(validas)]
+                r["fid"] = q.fid_mais.mean()
+            else:
+                r["fid"] = np.nan
+            out[m] = r
+        return out, g, e1
+
+    o, go, e1o = resumo(fid, principal, fm["Orig"])
+    d, gd, e1d = resumo(fid_d, princ_d, fm["Disc"])
+    linhas = []
+    for m in MODELOS:
+        linhas.append(f"{R(m)} & {f(o[m]['r2'])} & {f(d[m]['r2'])} & {o[m]['desc']} & {d[m]['desc']} & "
+                      f"{f(o[m]['e1'])} & {f(d[m]['e1'])} & {f(o[m]['fid'])} & {f(d[m]['fid'])}" + r" \\")
+    escrever("lime_disc.tex", "\n".join([
+        r"\begin{table}[htb]", r"\centering", r"\small",
+        r"\caption{LIME sem discretização (Orig.) e com discretização (Disc.), por modelo: mediana entre bases do $R^2$ local mediano, número de bases em que a explicação foi descartada pelo filtro de fidelidade, Spearman médio entre os \textit{rankings} do SHAP e do LIME e Fidelidade$+$ média do LIME.}\label{tab:lime-disc}",
+        r"\begin{tabular}{l c c c c c c c c}", r"\hline",
+        r" & \multicolumn{2}{c}{$R^2$ mediano} & \multicolumn{2}{c}{Bases descartadas} & \multicolumn{2}{c}{SHAP $\times$ LIME} & \multicolumn{2}{c}{Fidelidade$+$} \\",
+        r"Modelo & Orig. & Disc. & Orig. & Disc. & Orig. & Disc. & Orig. & Disc. \\", r"\hline",
+        *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
+
+    # números para o texto
+    mac["LDDescOrig"] = str(sum(o[m]["desc"] for m in MODELOS))
+    mac["LDDescDisc"] = str(sum(d[m]["desc"] for m in MODELOS))
+    mac["LDCombinacoes"] = str(sum(o[m]["n"] for m in MODELOS))
+    mac["LDFracAcimaOrig"] = f(100 * go.lime_frac_acima_limiar.mean(), 0)
+    mac["LDFracAcimaDisc"] = f(100 * gd.lime_frac_acima_limiar.mean(), 0)
+    for nome, e1 in [("Orig", e1o), ("Disc", e1d)]:
+        pb = e1.groupby(["base", "modelo"]).mean()
+        mac[f"LDEixoUm{nome}"] = f(pb.mean())
+        pbb = e1.groupby("base").mean().rename("conc").reset_index().merge(carac[["base", "n_categoricas"]], on="base")
+        com, sem = pbb[pbb.n_categoricas > 0].conc, pbb[pbb.n_categoricas == 0].conc
+        mac[f"LDCatCom{nome}"], mac[f"LDCatSem{nome}"] = f(com.mean()), f(sem.mean())
+        mac[f"LDCatComN{nome}"], mac[f"LDCatSemN{nome}"] = str(len(com)), str(len(sem))
+        mac[f"LDCatP{nome}"] = valor_p(mannwhitneyu(com, sem).pvalue) if len(com) >= 3 and len(sem) >= 3 else "--"
+    # comparação pareada, sem o filtro de fidelidade: mesmos pares (base, modelo) nas duas configurações
+    conc_o = pd.read_csv(config.PASTA_TABELAS / "concordancia.csv")
+    par = {}
+    for nome, c in [("orig", conc_o), ("disc", conc_d)]:
+        q = c[~c.filtro_fidelidade & c.comparavel & (c.eixo == 1) & (c.par == "SHAPxLIME")]
+        par[nome] = q.groupby(["base", "modelo"]).spearman.mean()
+    dd = pd.concat(par, axis=1).dropna().reset_index().merge(carac[["base", "n_categoricas"]], on="base")
+    dd["cat"] = dd.n_categoricas > 0
+    mac["LDParN"] = str(len(dd))
+    for tem, nome in [(True, "Cat"), (False, "Num")]:
+        q = dd[dd.cat == tem]
+        mac[f"LDPar{nome}N"] = str(len(q))
+        mac[f"LDPar{nome}Orig"], mac[f"LDPar{nome}Disc"] = f(q.orig.mean()), f(q.disc.mean())
+        mac[f"LDPar{nome}P"] = valor_p(wilcoxon(q.orig, q.disc).pvalue) if len(q) >= 6 else "--"
+    pbb = dd.groupby(["base", "cat"])[["orig", "disc"]].mean().reset_index()
+    for col in ["orig", "disc"]:
+        com, sem = pbb[pbb.cat][col], pbb[~pbb.cat][col]
+        mac["LDParGapP" + col.capitalize()] = valor_p(mannwhitneyu(com, sem).pvalue) if len(com) >= 3 and len(sem) >= 3 else "--"
+
+    # H2 com o LIME discretizado
+    e2 = princ_d[(princ_d.eixo == 2) & (princ_d.explicador == "LIME")].copy()
+    e2["intra"] = e2.modelo_1.isin(ARVORES) & e2.modelo_2.isin(ARVORES)
+    pb = e2.groupby(["base", "intra"]).spearman.mean().unstack().dropna() if len(e2) else pd.DataFrame()
+    if True in pb.columns and False in pb.columns:
+        mac["LDHDoisIntra"], mac["LDHDoisEntre"] = f(pb[True].mean()), f(pb[False].mean())
+        mac["LDHDoisN"] = str(len(pb))
+        mac["LDHDoisP"] = valor_p(wilcoxon(pb[True], pb[False]).pvalue) if len(pb) >= 6 else "--"
+    # Fid+ do LIME discretizado contra a escolha aleatória e contra o SHAP
+    if fm["Disc"] is not None:
+        q = fm["Disc"][fm["Disc"].base.isin(validas)]
+        pv = q.pivot_table(index=["base", "modelo"], columns="selecao", values="fid_mais")
+        mac["LDFidMaisLIME"] = f(pv.LIME.mean())
+        mac["LDFidMaisSHAP"] = f(pv.SHAP.mean())
+        mac["LDFidMaisAleat"] = f(pv.aleatorio.mean())
+        mac["LDFidFracLIMEMaisAleat"] = f(100 * (pv.LIME > pv.aleatorio).mean(), 0)
+        mac["LDFidFracSHAPMaisLIME"] = f(100 * (pv.SHAP > pv.LIME).mean(), 0)
+        mac["LDFidP"] = valor_p(wilcoxon(pv.SHAP, pv.LIME).pvalue) if len(pv) >= 6 else "--"
+    return True
 
 
 def main():
@@ -455,6 +704,19 @@ def main():
     sens = ler_extra("sensibilidade_piso.csv")
     if sens is not None:
         tab_sensibilidade_piso(sens, mac)
+    vif = ler_extra("colinearidade.csv")
+    if vif is not None:
+        tab_colinearidade(principal, carac, vif, mac)
+    st = ler_extra("sensibilidade_tolerancia.csv")
+    if st is not None:
+        tab_sensibilidade_tolerancia(st, mac)
+    hp = ler_extra("hiperparametros.csv")
+    if hp is not None:
+        apendice_hiperparametros(hp)
+    if lime_discretizado(fid, principal, carac, mac):
+        print("Comparação com o LIME discretizado: tabelas/latex/lime_disc.tex")
+    apendice_fidelidade(fid, carac)
+    apendice_eixo1(principal, carac)
     if (config.PASTA_RESULTADOS / "credit-g").exists():
         cols, _, pares = estudo_caso("credit-g", desemp, principal, fid, mac)
         print("Estudo de caso:", cols)
@@ -468,7 +730,7 @@ def main():
     # versões com ponto decimal, para o Abstract
     for k in ["HDoisSHAPIntra", "HDoisSHAPEntre", "EstabSHAPArvores", "FidMaisSHAP", "FidMaisLIME", "FidMaisAleat"]:
         if k in mac:
-            mac[k + "EN"] = mac[k].replace("{,}", ".")
+            mac[k + "EN"] = mac[k].replace("{,}", ".").replace("$-$", "$-$")
     linhas = [f"\\newcommand{{\\res{k}}}{{{v}}}" for k, v in mac.items()]
     escrever("numeros.tex", "\n".join(linhas) + "\n")
     print("Arquivos em", SAIDA)

@@ -1,0 +1,17 @@
+\begin{table}[htb]
+\centering
+\caption{Sensibilidade da Hipótese~2 à tolerância de desempenho, com piso de 0,60: Spearman médio entre pares de modelos de árvores (intra) e entre pares de famílias diferentes (entre), e valor $p$ do teste de Wilcoxon pareado por base.}\label{tab:sens-tolerancia}
+\begin{tabular}{c c c c c c}
+\hline
+Tolerância & Explicador & Bases & Intra & Entre & $p$ \\
+\hline
+0{,}05 & SHAP & 35 & 0{,}83 & 0{,}66 & $< 0{,}001$ \\
+0{,}05 & LIME & 16 & 0{,}73 & 0{,}52 & $< 0{,}001$ \\
+0{,}10 & SHAP & 48 & 0{,}81 & 0{,}62 & $< 0{,}001$ \\
+0{,}10 & LIME & 22 & 0{,}66 & 0{,}47 & $< 0{,}001$ \\
+sem tolerância & SHAP & 51 & 0{,}80 & 0{,}61 & $< 0{,}001$ \\
+sem tolerância & LIME & 25 & 0{,}65 & 0{,}46 & $< 0{,}001$ \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}

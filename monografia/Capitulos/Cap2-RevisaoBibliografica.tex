@@ -10,7 +10,7 @@ A literatura sobre comparação entre métodos de XAI pode ser organizada em tr�
 
 \begingroup
 \small
-\begin{longtable}{|p{2.6cm}|p{2.2cm}|p{2.0cm}|p{2.0cm}|p{3.6cm}|}
+\begin{longtable}{|p{3.0cm}|p{2.2cm}|p{2.0cm}|p{2.0cm}|p{3.6cm}|}
 \caption{Síntese dos principais trabalhos relacionados.}
 \label{tab:trabalhos-relacionados} \\
 \hline
@@ -63,7 +63,7 @@ Sengupta et al. (2025) & 11 \textit{datasets} OpenML, MNIST, CIFAR-10, sintétic
 \item \textbf{Estudos empíricos comparativos.} O trabalho mais próximo desta monografia é \citeonline{Hasan2024}, que aplica SHAP e LIME a seis modelos de classificação no \textit{dataset} Telco Customer Churn e compara as \textit{top features} retornadas por inspeção visual e tempo de execução. Suas conclusões (concordância parcial no topo do \textit{ranking} e divergência na cauda) são confrontadas com os resultados desta monografia no Capítulo~\ref{resultado}. Contudo, o trabalho apresenta três limitações significativas que esta monografia visa endereçar: (i) restringe-se a um único \textit{dataset}, comprometendo a generalização; (ii) não emprega métricas quantitativas formais para concordância de \textit{rankings}; (iii) não otimiza hiperparâmetros, o que pode mascarar a importância real das \textit{features}. Em um domínio aplicado distinto, \citeonline{Givisis2025} empregam SHAP e LIME para interpretar modelos de predição de campo eletromagnético em áreas urbanas, ilustrando o papel da explicabilidade como instrumento de governança e regulação ambiental. No contexto da própria UFOP, trabalhos de conclusão de curso recentes aplicaram esses explicadores a problemas específicos: \citeonline{Taveira2024} aplica LIME e SHAP a modelos de Random Forest nas bases Iris e Diabetes e compara qualitativamente as explicações dos dois métodos; \citeonline{Almeida2025} utiliza XGBoost e SHAP para identificar os biomarcadores mais associados a desfechos de ansiedade e depressão em pacientes com traumatismo cranioencefálico leve; e \citeonline{Araujo2023} desenvolve uma aplicação web que torna a importância por permutação, o SHAP e o LIME acessíveis a usuários sem conhecimento de programação, o que reforça que a utilidade de uma explicação depende de seu destinatário. Em comum, esses trabalhos explicam um único modelo, ou comparam explicadores sobre um único modelo, em uma ou duas bases. Esta monografia parte desse ponto e pergunta se as explicações se mantêm quando o modelo muda, em muitas bases e com métricas quantitativas de concordância.
 % TODO: reintroduzir Saadi \& Salih (2025) e Sá \& Silva / Alzheimer (2024) após leitura dos PDFs e verificação de autores/dados (autores ainda provisórios na .bib).
 
-\item \textbf{Estudos teóricos e meta-analíticos.} O trabalho de \citeonline{Krishna2022} é central para esta monografia: cunha o termo \textit{disagreement problem} para o fenômeno de explicadores diferentes produzirem atribuições diferentes para a mesma predição, formaliza o desacordo em um \textit{framework} quantitativo com seis métricas de concordância e relata, em entrevistas com profissionais, que a maioria recorre a heurísticas \textit{ad hoc} para resolver as divergências. \citeonline{Thackshanaramana2026} oferece uma justificativa teórica para esse fenômeno: avaliando 24 \textit{datasets} tabulares com SHAP e correlação de Spearman, argumenta que a classe de hipótese sob a qual o modelo é treinado determina, por si só, quais \textit{features} serão consideradas importantes; modelos com performance preditiva idêntica podem produzir atribuições substancialmente diferentes (o \textit{Agreement Gap}), enquanto variantes de uma mesma classe concordam fortemente entre si. Essa observação reforça a relevância de comparar \textit{rankings} entre modelos como problema de pesquisa empírico. \citeonline{Salih2024} mostram que a ordem das \textit{features} mais importantes varia entre modelos de acurácia semelhante e propõem as métricas \textit{Normalized Movement Rate} (NMR) e \textit{Modified Index Position} (MIP) para quantificar e corrigir a instabilidade do \textit{ranking} sob colinearidade. \citeonline{BurkartHuber2021} e \citeonline{Nazir2025} oferecem taxonomias atualizadas dos métodos de XAI, e \cite{HealthcareXAI2025} aplica simultaneamente seis métricas de qualidade (fidelidade, simplicidade, consistência, robustez, precisão e cobertura) a cinco explicadores em dados tabulares de saúde, concluindo que nenhum método é dominante em todas as métricas. Por fim, \citeonline{Sengupta2025} propõem ExCIR/BlockCIR, uma métrica de atribuição ciente de correlação que reproduz \textit{rankings} com fração dos dados, relevante para esta pesquisa porque oferece um \textit{baseline} alternativo. Como pano de fundo metodológico, \citeonline{AasJullumLoland2021} demonstram que SHAP, na sua formulação clássica, produz valores enviesados quando as \textit{features} são correlacionadas, limitação que esta monografia considerará explicitamente.
+\item \textbf{Estudos teóricos e meta-analíticos.} O trabalho de \citeonline{Krishna2022} é central para esta monografia: cunha o termo \textit{disagreement problem} para o fenômeno de explicadores diferentes produzirem atribuições diferentes para a mesma predição, formaliza o desacordo em um \textit{framework} quantitativo com seis métricas de concordância e relata, em entrevistas com profissionais, que a maioria recorre a heurísticas \textit{ad hoc} para resolver as divergências. \citeonline{Thackshanaramana2026} oferece uma justificativa teórica para esse fenômeno: avaliando 24 \textit{datasets} tabulares com SHAP e correlação de Spearman, argumenta que a classe de hipótese sob a qual o modelo é treinado determina, por si só, quais \textit{features} serão consideradas importantes; modelos com performance preditiva idêntica podem produzir atribuições substancialmente diferentes (o \textit{Agreement Gap}), enquanto variantes de uma mesma classe concordam fortemente entre si. Essa observação reforça a relevância de comparar \textit{rankings} entre modelos como problema de pesquisa empírico. \citeonline{Salih2024} mostram que a ordem das \textit{features} mais importantes varia entre modelos de acurácia semelhante e propõem as métricas \textit{Normalized Movement Rate} (NMR) e \textit{Modified Index Position} (MIP) para quantificar e corrigir a instabilidade do \textit{ranking} sob colinearidade. \citeonline{BurkartHuber2021} e \citeonline{Nazir2025} oferecem taxonomias atualizadas dos métodos de XAI, e \citeonline{HealthcareXAI2025} aplicam simultaneamente seis métricas de qualidade (fidelidade, simplicidade, consistência, robustez, precisão e cobertura) a cinco explicadores em dados tabulares de saúde, concluindo que nenhum método é dominante em todas as métricas. Por fim, \citeonline{Sengupta2025} propõem ExCIR/BlockCIR, uma métrica de atribuição ciente de correlação que reproduz \textit{rankings} com fração dos dados, relevante para esta pesquisa porque oferece um \textit{baseline} alternativo. Como pano de fundo metodológico, \citeonline{AasJullumLoland2021} demonstram que SHAP, na sua formulação clássica, produz valores enviesados quando as \textit{features} são correlacionadas, limitação que esta monografia considerará explicitamente.
 \end{itemize}
 
 \subsection{Posicionamento da Proposta} \label{subsec:posicionamento}
@@ -113,7 +113,7 @@ Esta monografia compara explicações geradas a partir de modelos de classifica�
 
 \subsubsection{Regressão Logística} \label{subsubsec:logreg}
 
-A Regressão Logística é o modelo paramétrico linear de referência para classificação. No caso binário, modela a probabilidade da classe positiva como uma função sigmoide aplicada a uma combinação linear das \textit{features}:
+A Regressão Logística \cite{Cox1958} é o modelo paramétrico linear de referência para classificação. No caso binário, modela a probabilidade da classe positiva como uma função sigmoide aplicada a uma combinação linear das \textit{features}:
 \begin{equation}
 P(y = 1 \mid \mathbf{x}) \;=\; \sigma(\mathbf{w}^\top \mathbf{x} + b) \;=\; \frac{1}{1 + e^{-(\mathbf{w}^\top \mathbf{x} + b)}},
 \label{eq:logreg-binaria}
@@ -134,7 +134,7 @@ A interpretabilidade da Regressão Logística decorre diretamente de sua estrutu
 
 \subsubsection{Árvores de Decisão e Random Forest} \label{subsubsec:rf}
 
-Uma árvore de decisão é um modelo não-linear que particiona recursivamente o espaço de \textit{features} por meio de testes univariados. A cada nó interno, escolhe-se a \textit{feature} e o ponto de corte que maximizam um critério de pureza dos nós-filhos, usualmente a redução do índice de Gini
+Uma árvore de decisão \cite{Breiman1984} é um modelo não-linear que particiona recursivamente o espaço de \textit{features} por meio de testes univariados. A cada nó interno, escolhe-se a \textit{feature} e o ponto de corte que maximizam um critério de pureza dos nós-filhos, usualmente a redução do índice de Gini
 \begin{equation}
 \mathrm{Gini}(t) \;=\; 1 - \sum_{k=1}^{K} p_k(t)^2,
 \end{equation}
@@ -144,7 +144,7 @@ onde $p_k(t)$ é a proporção de exemplos da classe $k$ no nó $t$, ou da entro
 
 \subsubsection{Gradient Boosting: XGBoost e LightGBM} \label{subsubsec:gb}
 
-\textit{Gradient Boosting} é um paradigma de \textit{ensemble} que constrói o modelo de forma sequencial: a cada iteração, um novo aprendiz fraco (tipicamente uma árvore rasa) é ajustado para corrigir os erros do conjunto acumulado até então. Formalmente, partindo de $f_0(\mathbf{x}) = \arg\min_c \sum_i \mathcal{L}(y_i, c)$, em cada iteração $m$:
+\textit{Gradient Boosting} \cite{Friedman2001} é um paradigma de \textit{ensemble} que constrói o modelo de forma sequencial: a cada iteração, um novo aprendiz fraco (tipicamente uma árvore rasa) é ajustado para corrigir os erros do conjunto acumulado até então. Formalmente, partindo de $f_0(\mathbf{x}) = \arg\min_c \sum_i \mathcal{L}(y_i, c)$, em cada iteração $m$:
 \begin{equation}
 f_m(\mathbf{x}) \;=\; f_{m-1}(\mathbf{x}) + \nu \cdot h_m(\mathbf{x}),
 \end{equation}
@@ -172,7 +172,7 @@ Nesta monografia, XGBoost e LightGBM são tratados como dois representantes do m
 
 \subsubsection{Perceptron de Múltiplas Camadas (MLP)} \label{subsubsec:mlp}
 
-Um Perceptron de Múltiplas Camadas (\textit{Multi-Layer Perceptron}, MLP) é uma rede neural \textit{feedforward} composta por uma camada de entrada, uma ou mais camadas ocultas e uma camada de saída. Cada camada $\ell$ aplica uma transformação afim seguida de uma não-linearidade:
+Um Perceptron de Múltiplas Camadas (\textit{Multi-Layer Perceptron}, MLP) é uma rede neural \textit{feedforward} composta por uma camada de entrada, uma ou mais camadas ocultas e uma camada de saída \cite{Rumelhart1986}. Cada camada $\ell$ aplica uma transformação afim seguida de uma não-linearidade:
 \begin{equation}
 \mathbf{a}^{(\ell)} \;=\; \phi\!\left(\mathbf{W}^{(\ell)} \mathbf{a}^{(\ell-1)} + \mathbf{b}^{(\ell)}\right),
 \end{equation}
@@ -195,7 +195,7 @@ F_1 &= 2 \cdot \frac{\text{Precisão} \cdot \text{Revocação}}{\text{Precisão}
 \end{align}
 Em problemas com classes desbalanceadas, a acurácia isolada é insuficiente, e a $F_1$ (ou sua média ponderada \textit{macro}/\textit{micro} $F_1$ no caso multiclasse) é preferível.
 
-Para fins de explicação, é importante que as saídas do modelo possam ser interpretadas como probabilidades calibradas, ou seja, que uma predição de probabilidade $0{,}8$ realmente corresponda a uma frequência empírica próxima de $80\%$. Neste trabalho não se aplica calibração \textit{post hoc}: as explicações referem-se às saídas dos modelos tal como treinados, e a comparabilidade entre modelos é controlada pelo critério de desempenho descrito na Seção~\ref{subsec:criterio-desempenho}.
+Para fins de explicação, é importante que as saídas do modelo possam ser interpretadas como probabilidades calibradas, ou seja, que uma predição de probabilidade $0{,}8$ realmente corresponda a uma frequência empírica próxima de $80\%$. Nesta monografia não se aplica calibração \textit{post hoc}: as explicações referem-se às saídas dos modelos tal como treinados, e a comparabilidade entre modelos é controlada pelo critério de desempenho descrito na Seção~\ref{subsec:criterio-desempenho}.
 
 %----------------------------------------------------------------
 \subsection{Inteligência Artificial Explicável (XAI)} \label{subsec:xai}
@@ -270,7 +270,7 @@ e $\mathcal{Z}$ é o conjunto de vizinhos amostrados em torno de $\mathbf{x}$ po
 
 Em termos práticos, para explicar a predição $f(\mathbf{x})$ o LIME executa os seguintes passos: amostra $N$ vizinhos $\mathbf{z}_1, \ldots, \mathbf{z}_N$ em torno de $\mathbf{x}$, perturbando aleatoriamente cada \textit{feature} (em dados tabulares, tipicamente por amostragem da distribuição marginal observada no treino, com discretização opcional para \textit{features} contínuas); calcula as predições $f(\mathbf{z}_n)$ para cada vizinho; atribui a cada vizinho um peso $\pi_{\mathbf{x}}(\mathbf{z}_n)$ inversamente relacionado à sua distância a $\mathbf{x}$; ajusta um modelo linear esparso (\textit{Ridge} ou LASSO) sobre os pares $(\mathbf{z}_n, f(\mathbf{z}_n))$ ponderados por $\pi_{\mathbf{x}}$; e retorna os coeficientes desse modelo linear como pesos das \textit{features} na explicação local. Os hiperparâmetros principais são o número de vizinhos $N$, a largura do \textit{kernel} $\sigma$, o número máximo de \textit{features} no modelo local $K$ e, em dados tabulares, a opção de discretização de \textit{features} contínuas (que reporta condições do tipo ``$x_j > c$'' em vez de pesos contínuos).
 
-LIME apresenta limitações reconhecidas que o tornam menos robusto que SHAP em estudos comparativos:
+Em estudos comparativos, o LIME se mostra menos robusto que o SHAP, em razão de limitações reconhecidas:
 
 \begin{itemize}
 \item \textbf{Incapacidade de capturar não-linearidades locais.} Por aproximar o modelo complexo com uma regressão linear na vizinhança, o LIME perde associações não-lineares relevantes para a decisão \cite{Salih2024}.
@@ -296,7 +296,7 @@ A fidelidade compara as probabilidades preditas pelo modelo original com as reco
 \end{equation}
 onde $P_{\text{modelo}}(x_i)$ é a probabilidade da classe predita dada pelo modelo original e $P_{M_F}(x_i)$ é a probabilidade reconstruída pelo método $M_F$. O valor 1 indica reprodução perfeita. A forma de obter $P_{M_F}(x_i)$ depende do explicador. No LIME, é a predição, na própria instância $x_i$, do modelo linear substituto que o método ajusta na vizinhança de $x_i$ \cite{RibeiroSinghGuestrin2016}. No SHAP, é o valor base somado às atribuições de todas as \textit{features}, que, pela propriedade de eficiência, reproduz exatamente a saída do modelo no espaço em que a explicação é calculada \cite{LundbergLee2017}; por isso, a fidelidade é informativa sobretudo para o LIME.
 
-Como a Equação~\ref{eq:fid-score} avalia o modelo substituto apenas na própria instância, o LIME oferece uma medida complementar, calculada sobre toda a vizinhança: o coeficiente de determinação ponderado do modelo linear local $g$,
+Como a Equação~\eqref{eq:fid-score} avalia o modelo substituto apenas na própria instância, o LIME oferece uma medida complementar, calculada sobre toda a vizinhança: o coeficiente de determinação ponderado do modelo linear local $g$,
 \begin{equation}
 R^2 \;=\; 1 - \frac{\sum_{z} \pi_x(z)\,\big(f(z) - g(z)\big)^2}{\sum_{z} \pi_x(z)\,\big(f(z) - \bar{f}\big)^2},
 \label{eq:r2-lime}
@@ -308,7 +308,7 @@ As duas medidas anteriores avaliam se a explicação reproduz a saída do modelo
 \text{Fid}+ &\;=\; \frac{1}{|X|} \sum_{i \in X} \Big( P_{\text{modelo}}(x_i) - P_{\text{modelo}}\big(x_i^{\setminus S_i}\big) \Big), \label{eq:fid-mais} \\
 \text{Fid}- &\;=\; \frac{1}{|X|} \sum_{i \in X} \Big( P_{\text{modelo}}(x_i) - P_{\text{modelo}}\big(x_i^{S_i}\big) \Big), \label{eq:fid-menos}
 \end{align}
-em que $S_i$ é o conjunto das \textit{features} indicadas como mais importantes para a instância $x_i$, $x_i^{\setminus S_i}$ é a instância com as \textit{features} de $S_i$ removidas e $x_i^{S_i}$ é a instância em que apenas as \textit{features} de $S_i$ são mantidas. Uma explicação fiel tem Fidelidade$+$ alta, pois remover as \textit{features} que ela aponta deve alterar bastante a predição, e Fidelidade$-$ baixa, pois manter apenas essas \textit{features} deve bastar para preservá-la. Em dados tabulares, \emph{remover} uma \textit{feature} significa substituí-la por um valor de referência, como a média do conjunto de treino. \citeonline{Yuan2023} definem as métricas com a probabilidade da classe verdadeira; neste trabalho, usa-se a probabilidade da classe predita, que é a classe que as explicações descrevem (Seção~\ref{sec:explicacoes}).
+em que $S_i$ é o conjunto das \textit{features} indicadas como mais importantes para a instância $x_i$, $x_i^{\setminus S_i}$ é a instância com as \textit{features} de $S_i$ removidas e $x_i^{S_i}$ é a instância em que apenas as \textit{features} de $S_i$ são mantidas. Uma explicação fiel tem Fidelidade$+$ alta, pois remover as \textit{features} que ela aponta deve alterar bastante a predição, e Fidelidade$-$ baixa, pois manter apenas essas \textit{features} deve bastar para preservá-la. Em dados tabulares, \emph{remover} uma \textit{feature} significa substituí-la por um valor de referência, como a média do conjunto de treino. \citeonline{Yuan2023} definem as métricas com a probabilidade da classe verdadeira; nesta monografia, usa-se a probabilidade da classe predita, que é a classe que as explicações descrevem (Seção~\ref{sec:explicacoes}).
 
 %----------------------------------------------------------------
 \subsection{Métricas de Concordância entre \textit{Rankings} de \textit{Features}} \label{subsec:metricas-ranking}
@@ -340,3 +340,17 @@ A métrica varia em $[0, 1]$ e é particularmente útil para responder ``os mesm
 \end{itemize}
 
 Cabe notar que essas três métricas também aparecem em estudos recentes do \textit{disagreement problem}: \citeonline{Krishna2022} as utilizam (entre outras) para quantificar o desacordo entre explicadores, e \citeonline{Sengupta2025} as adotam para validar a métrica ExCIR contra SHAP em \textit{datasets} tabulares e de imagens.
+
+%----------------------------------------------------------------
+\subsection{Medidas de Colinearidade} \label{subsec:colinearidade}
+%----------------------------------------------------------------
+
+A colinearidade ocorre quando uma \textit{feature} pode ser aproximada a partir de outras. A medida mais simples é a correlação de Pearson entre pares de \textit{features}, cujo valor absoluto varia de 0, sem relação linear, a 1, relação linear perfeita. Por considerar apenas pares, porém, a correlação não detecta uma \textit{feature} que é combinação linear de várias outras, cada uma pouco correlacionada com ela isoladamente.
+
+O fator de inflação da variância (\textit{Variance Inflation Factor}, VIF) contorna essa limitação ao considerar todas as \textit{features} ao mesmo tempo \cite{James2013}. Para a \textit{feature} $j$,
+\begin{equation}
+\text{VIF}_j \;=\; \frac{1}{1 - R_j^2},
+\label{eq:vif}
+\end{equation}
+em que $R_j^2$ é o coeficiente de determinação da regressão linear de $x_j$ sobre todas as demais \textit{features}. O VIF vale 1 quando $x_j$ não tem relação linear com as demais e cresce sem limite à medida que $R_j^2$ se aproxima de 1. Como regra prática, valores acima de 5 ou 10 indicam colinearidade problemática \cite{James2013}.
+

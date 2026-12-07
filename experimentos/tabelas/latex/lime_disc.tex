@@ -1,0 +1,18 @@
+\begin{table}[htb]
+\centering
+\small
+\caption{LIME sem discretização (Orig.) e com discretização (Disc.), por modelo: mediana entre bases do $R^2$ local mediano, número de bases em que a explicação foi descartada pelo filtro de fidelidade, Spearman médio entre os \textit{rankings} do SHAP e do LIME e Fidelidade$+$ média do LIME.}\label{tab:lime-disc}
+\begin{tabular}{l c c c c c c c c}
+\hline
+ & \multicolumn{2}{c}{$R^2$ mediano} & \multicolumn{2}{c}{Bases descartadas} & \multicolumn{2}{c}{SHAP $\times$ LIME} & \multicolumn{2}{c}{Fidelidade$+$} \\
+Modelo & Orig. & Disc. & Orig. & Disc. & Orig. & Disc. & Orig. & Disc. \\
+\hline
+RL & 0{,}79 & 0{,}29 & 4 & 27 & 0{,}70 & 0{,}85 & 0{,}21 & 0{,}24 \\
+RF & 0{,}52 & 0{,}31 & 18 & 21 & 0{,}80 & 0{,}74 & 0{,}24 & 0{,}24 \\
+XGB & 0{,}41 & 0{,}24 & 36 & 35 & 0{,}70 & 0{,}68 & 0{,}32 & 0{,}31 \\
+LGBM & 0{,}40 & 0{,}21 & 43 & 39 & 0{,}74 & 0{,}65 & 0{,}35 & 0{,}33 \\
+MLP & 0{,}40 & 0{,}17 & 30 & 43 & 0{,}54 & 0{,}64 & 0{,}26 & 0{,}30 \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}

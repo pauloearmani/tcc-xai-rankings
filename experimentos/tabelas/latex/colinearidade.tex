@@ -1,0 +1,18 @@
+\begin{table}[htb]
+\centering
+\small
+\caption{Hipótese~3 com diferentes medidas de colinearidade: correlação de Spearman, calculada entre as bases, entre a medida e a concordância média entre modelos, com o valor $p$ e o número de bases. Numéricas: apenas \textit{features} numéricas; todas: inclui as categóricas, codificadas por \textit{one-hot encoding} sem uma das colunas.}\label{tab:colinearidade}
+\begin{tabular}{l c c c c c c}
+\hline
+ & \multicolumn{3}{c}{SHAP} & \multicolumn{3}{c}{LIME} \\
+Medida & $\rho$ & $p$ & Bases & $\rho$ & $p$ & Bases \\
+\hline
+$|r|$ médio (numéricas) & $-$0{,}21 & $0{,}174$ & 42 & 0{,}02 & $0{,}935$ & 26 \\
+VIF médio (numéricas) & $-$0{,}37 & $0{,}016$ & 42 & $-$0{,}22 & $0{,}278$ & 26 \\
+Média dos 5 maiores VIF (numéricas) & $-$0{,}40 & $0{,}009$ & 42 & $-$0{,}28 & $0{,}159$ & 26 \\
+VIF médio (todas) & $-$0{,}12 & $0{,}403$ & 49 & $-$0{,}04 & $0{,}836$ & 31 \\
+Média dos 5 maiores VIF (todas) & $-$0{,}14 & $0{,}327$ & 49 & $-$0{,}10 & $0{,}590$ & 31 \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}

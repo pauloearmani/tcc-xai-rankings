@@ -1,0 +1,69 @@
+{\small\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.4cm} c c c c c}
+\caption{Hiperparâmetros escolhidos na busca em grade, por base e modelo. RL: inverso da regularização ($C$); RF: profundidade máxima e mínimo de instâncias por folha; XGB: profundidade máxima e taxa de aprendizado; LGBM: número máximo de folhas e taxa de aprendizado; MLP: camadas ocultas e regularização L2.}\label{tab:apendice-hiperparametros} \\
+\hline
+Base & RL & RF & XGB & LGBM & MLP \\
+\hline \endfirsthead
+\hline Base & RL & RF & XGB & LGBM & MLP \\ \hline \endhead
+\hline \endfoot
+Gesture\allowbreak{}Phase\allowbreak{}Segmentation\allowbreak{}Processed & $C$ = 0{,}1 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}05 & (64, 32); $10^{-2}$ \\
+Phishing\allowbreak{}Websites & $C$ = 0{,}1 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}2 & (64, 32); $10^{-2}$ \\
+adult & $C$ = 10 & sem limite; 1 & 3; 0{,}2 & 15; 0{,}05 & (64); $10^{-2}$ \\
+analcatdata\_\allowbreak{}dmft & $C$ = 1 & 10; 5 & 3; 0{,}2 & 15; 0{,}05 & (64); $10^{-2}$ \\
+balance-\allowbreak{}scale & $C$ = 10 & sem limite; 5 & 3; 0{,}2 & 15; 0{,}2 & (64, 32); $10^{-4}$ \\
+bank-\allowbreak{}marketing & $C$ = 10 & sem limite; 1 & 6; 0{,}05 & 15; 0{,}05 & (64, 32); $10^{-2}$ \\
+banknote-\allowbreak{}authentication & $C$ = 10 & sem limite; 1 & 3; 0{,}2 & 15; 0{,}2 & (64); $10^{-4}$ \\
+blood-\allowbreak{}transfusion-\allowbreak{}service-\allowbreak{}center & $C$ = 1 & sem limite; 5 & 3; 0{,}05 & 63; 0{,}05 & (64); $10^{-4}$ \\
+breast-\allowbreak{}w & $C$ = 1 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}05 & (64); $10^{-4}$ \\
+car & $C$ = 10 & sem limite; 1 & 6; 0{,}2 & 15; 0{,}2 & (64); $10^{-4}$ \\
+churn & $C$ = 10 & sem limite; 1 & 6; 0{,}05 & 15; 0{,}05 & (64); $10^{-2}$ \\
+climate-\allowbreak{}model-\allowbreak{}simulation-\allowbreak{}crashes & $C$ = 1 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}2 & (64, 32); $10^{-4}$ \\
+cmc & $C$ = 10 & 10; 1 & 3; 0{,}2 & 63; 0{,}05 & (64); $10^{-4}$ \\
+connect-\allowbreak{}4 & $C$ = 10 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}2 & (64); $10^{-2}$ \\
+credit-\allowbreak{}approval & $C$ = 0{,}1 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}2 & (64, 32); $10^{-4}$ \\
+credit-\allowbreak{}g & $C$ = 1 & 10; 1 & 6; 0{,}2 & 63; 0{,}05 & (64, 32); $10^{-2}$ \\
+cylinder-\allowbreak{}bands & $C$ = 10 & 10; 1 & 6; 0{,}2 & 15; 0{,}2 & (64); $10^{-4}$ \\
+default-\allowbreak{}of-\allowbreak{}credit-\allowbreak{}card-\allowbreak{}clients & $C$ = 1 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}05 & (64); $10^{-2}$ \\
+diabetes & $C$ = 1 & sem limite; 5 & 3; 0{,}05 & 63; 0{,}05 & (64, 32); $10^{-4}$ \\
+dresses-\allowbreak{}sales & $C$ = 0{,}1 & sem limite; 1 & 6; 0{,}05 & 15; 0{,}05 & (64, 32); $10^{-2}$ \\
+electricity & $C$ = 0{,}1 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}2 & (64, 32); $10^{-2}$ \\
+eucalyptus & $C$ = 0{,}1 & 10; 5 & 3; 0{,}2 & 15; 0{,}2 & (64, 32); $10^{-2}$ \\
+first-\allowbreak{}order-\allowbreak{}theorem-\allowbreak{}proving & $C$ = 10 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}05 & (64); $10^{-2}$ \\
+heart-\allowbreak{}statlog & $C$ = 0{,}01 & sem limite; 5 & 3; 0{,}05 & 15; 0{,}05 & (64); $10^{-4}$ \\
+ilpd & $C$ = 10 & 10; 5 & 6; 0{,}05 & 15; 0{,}05 & (64, 32); $10^{-2}$ \\
+ionosphere & $C$ = 1 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}2 & (64, 32); $10^{-4}$ \\
+jm1 & $C$ = 1 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}2 & (64); $10^{-2}$ \\
+jungle\_\allowbreak{}chess\_\allowbreak{}2pcs\_\allowbreak{}raw\_\allowbreak{}endgame\_\allowbreak{}complete & $C$ = 1 & 10; 1 & 6; 0{,}2 & 15; 0{,}2 & (64, 32); $10^{-2}$ \\
+kc1 & $C$ = 10 & sem limite; 1 & 6; 0{,}05 & 15; 0{,}2 & (64, 32); $10^{-2}$ \\
+kc2 & $C$ = 1 & sem limite; 5 & 3; 0{,}05 & 15; 0{,}05 & (64); $10^{-4}$ \\
+kr-\allowbreak{}vs-\allowbreak{}kp & $C$ = 10 & sem limite; 1 & 6; 0{,}05 & 15; 0{,}05 & (64); $10^{-4}$ \\
+letter & $C$ = 1 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}05 & (64, 32); $10^{-2}$ \\
+mfeat-\allowbreak{}morphological & $C$ = 10 & sem limite; 5 & 3; 0{,}05 & 15; 0{,}05 & (64, 32); $10^{-4}$ \\
+mfeat-\allowbreak{}zernike & $C$ = 1 & sem limite; 1 & 3; 0{,}05 & 63; 0{,}05 & (64, 32); $10^{-4}$ \\
+mushroom & $C$ = 10 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}05 & (64, 32); $10^{-4}$ \\
+numerai28.6 & $C$ = 0{,}1 & 10; 1 & 3; 0{,}2 & 15; 0{,}05 & (64); $10^{-4}$ \\
+pc1 & $C$ = 10 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}05 & (64, 32); $10^{-4}$ \\
+pc3 & $C$ = 10 & sem limite; 1 & 6; 0{,}05 & 63; 0{,}05 & (64, 32); $10^{-4}$ \\
+pc4 & $C$ = 0{,}1 & sem limite; 1 & 6; 0{,}05 & 15; 0{,}2 & (64, 32); $10^{-2}$ \\
+pendigits & $C$ = 10 & sem limite; 1 & 3; 0{,}2 & 63; 0{,}05 & (64); $10^{-4}$ \\
+phoneme & $C$ = 1 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}2 & (64, 32); $10^{-2}$ \\
+qsar-\allowbreak{}biodeg & $C$ = 1 & 10; 1 & 3; 0{,}2 & 15; 0{,}2 & (64); $10^{-4}$ \\
+satimage & $C$ = 10 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}05 & (64); $10^{-4}$ \\
+segment & $C$ = 10 & sem limite; 1 & 3; 0{,}2 & 15; 0{,}05 & (64); $10^{-2}$ \\
+sick & $C$ = 10 & sem limite; 1 & 3; 0{,}2 & 63; 0{,}2 & (64); $10^{-4}$ \\
+sonar & $C$ = 0{,}1 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}05 & (64); $10^{-4}$ \\
+spambase & $C$ = 10 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}05 & (64); $10^{-4}$ \\
+splice & $C$ = 0{,}01 & sem limite; 1 & 6; 0{,}2 & 63; 0{,}2 & (64, 32); $10^{-2}$ \\
+steel-\allowbreak{}plates-\allowbreak{}fault & $C$ = 10 & 10; 1 & 3; 0{,}05 & 63; 0{,}2 & (64, 32); $10^{-2}$ \\
+texture & $C$ = 10 & sem limite; 1 & 3; 0{,}2 & 63; 0{,}2 & (64); $10^{-4}$ \\
+tic-\allowbreak{}tac-\allowbreak{}toe & $C$ = 1 & sem limite; 1 & 6; 0{,}05 & 15; 0{,}2 & (64, 32); $10^{-4}$ \\
+vehicle & $C$ = 10 & 10; 1 & 3; 0{,}2 & 15; 0{,}2 & (64); $10^{-4}$ \\
+vowel & $C$ = 10 & sem limite; 1 & 3; 0{,}2 & 63; 0{,}05 & (64, 32); $10^{-4}$ \\
+wall-\allowbreak{}robot-\allowbreak{}navigation & $C$ = 10 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}05 & (64); $10^{-2}$ \\
+wdbc & $C$ = 1 & sem limite; 1 & 3; 0{,}05 & 15; 0{,}05 & (64); $10^{-4}$ \\
+wilt & $C$ = 10 & sem limite; 1 & 6; 0{,}05 & 15; 0{,}05 & (64); $10^{-4}$ \\
+wine-\allowbreak{}quality-\allowbreak{}red & $C$ = 1 & 10; 1 & 3; 0{,}2 & 15; 0{,}2 & (64, 32); $10^{-4}$ \\
+\end{longtable}
+}
+\vspace{-1.5em}
+\fonte{Elaborada pelo autor.}

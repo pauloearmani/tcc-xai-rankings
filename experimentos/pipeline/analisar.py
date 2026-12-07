@@ -149,6 +149,7 @@ def main():
 
 def figuras(principal, carac):
     mods = config.MODELOS
+    rot = [config.ROTULOS.get(m, m) for m in mods]
     e2 = principal[principal.eixo == 2]
     for metrica in ["spearman", "jaccard@5"]:
         fig, eixos = plt.subplots(1, 2, figsize=(10, 4.2))
@@ -158,11 +159,11 @@ def figuras(principal, carac):
             sub = e2[e2.explicador == exp].groupby(["modelo_1", "modelo_2", "base"])[metrica].mean()
             sub = sub.groupby(["modelo_1", "modelo_2"]).mean()
             for (m1, m2), v in sub.items():
-                i, j = mods.index(m1), mods.index(m2)
-                M[i, j] = M[j, i] = v
+                i, j = sorted((mods.index(m1), mods.index(m2)))
+                M[i, j] = v                     # só a triangular superior: a inferior seria espelho
             im = ax.imshow(M, vmin=0, vmax=1, cmap="viridis")
-            ax.set_xticks(range(len(mods)), mods)
-            ax.set_yticks(range(len(mods)), mods)
+            ax.set_xticks(range(len(mods)), rot)
+            ax.set_yticks(range(len(mods)), rot)
             for i in range(len(mods)):
                 for j in range(len(mods)):
                     if not np.isnan(M[i, j]):
@@ -180,7 +181,7 @@ def figuras(principal, carac):
         fig, ax = plt.subplots(figsize=(6, 3.8))
         dados_box = [por_base[por_base.modelo == m]["spearman"].values for m in mods]
         ax.boxplot(dados_box)
-        ax.set_xticks(range(1, len(mods) + 1), mods)
+        ax.set_xticks(range(1, len(mods) + 1), rot)
         ax.set_ylabel("Spearman (SHAP x LIME)")
         fig.savefig(config.PASTA_FIGURAS / "eixo1_boxplot.pdf", bbox_inches="tight")
         plt.close(fig)

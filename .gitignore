@@ -12,8 +12,11 @@
 !/experimentos/pipeline/
 !/experimentos/tabelas/
 !/experimentos/figuras/
+!/experimentos/tabelas_lime_disc/
+!/experimentos/figuras_lime_disc/
 # o CSV completo de comparações é grande; regenerado por analisar.py
 /experimentos/tabelas/concordancia.csv
+/experimentos/tabelas_lime_disc/concordancia.csv
 
 # monografia: fontes LaTeX e PDF, sem arquivos auxiliares
 /monografia/*.aux
@@ -41,3 +44,4 @@ __pycache__/
 
 # cache intermediário das análises extras
 experimentos/tabelas/fid_cache/
+experimentos/tabelas_lime_disc/fid_cache/

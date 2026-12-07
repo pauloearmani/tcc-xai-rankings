@@ -88,13 +88,16 @@ def explicar_shap(nome_modelo, modelo, base, X, pred, semente):
     return _para_classe_predita(valores, pred), info
 
 
-def explicar_lime(modelo, base, X, pred, semente):
+def explicar_lime(modelo, base, X, pred, semente, discretizar=None, colunas_categoricas=None):
+    """discretizar e colunas_categoricas só mudam no lime_discretizado.py; o experimento
+    principal usa config.LIME_DISCRETIZAR e trata todas as colunas como contínuas."""
     exp = LimeTabularExplainer(
         base.X_treino,
         feature_names=base.colunas,
         class_names=[str(c) for c in base.classes],
+        categorical_features=colunas_categoricas,
         mode="classification",
-        discretize_continuous=config.LIME_DISCRETIZAR,
+        discretize_continuous=config.LIME_DISCRETIZAR if discretizar is None else discretizar,
         kernel_width=config.LIME_KERNEL_WIDTH,
         random_state=semente,
     )

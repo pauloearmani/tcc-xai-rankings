@@ -1,0 +1,55 @@
+{\small\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.0cm} c c c c c c}
+\caption{Correlação de Spearman entre os \textit{rankings} do SHAP e do LIME, por base e modelo (média das sementes), separando as bases apenas numéricas das bases com \textit{features} categóricas. O traço indica modelo fora do critério de desempenho ou explicação do LIME descartada pelo filtro de fidelidade.}\label{tab:apendice-eixo1} \\
+\hline
+Base & RL & RF & XGB & LGBM & MLP & Média \\
+\hline \endfirsthead
+\hline Base & RL & RF & XGB & LGBM & MLP & Média \\ \hline \endhead
+\hline \endfoot
+\multicolumn{7}{l}{\textit{Bases apenas numéricas}} \\
+Gesture\allowbreak{}Phase\allowbreak{}Segmentation\allowbreak{}Processed & -- & 0{,}88 & -- & -- & -- & 0{,}88 \\
+balance-\allowbreak{}scale & -- & -- & -- & -- & 0{,}08 & 0{,}08 \\
+banknote-\allowbreak{}authentication & 0{,}80 & 1{,}00 & 0{,}92 & 0{,}96 & 0{,}40 & 0{,}82 \\
+blood-\allowbreak{}transfusion-\allowbreak{}service-\allowbreak{}center & -- & 0{,}80 & 0{,}95 & -- & 0{,}56 & 0{,}77 \\
+breast-\allowbreak{}w & 0{,}98 & 0{,}90 & 0{,}91 & 0{,}69 & 0{,}83 & 0{,}86 \\
+climate-\allowbreak{}model-\allowbreak{}simulation-\allowbreak{}crashes & 0{,}98 & -- & -- & -- & -- & 0{,}98 \\
+diabetes & 1{,}00 & 0{,}97 & 0{,}77 & 0{,}88 & -- & 0{,}90 \\
+heart-\allowbreak{}statlog & 0{,}99 & -- & -- & -- & 0{,}93 & 0{,}96 \\
+ionosphere & -- & 0{,}81 & 0{,}96 & -- & 0{,}86 & 0{,}88 \\
+jm1 & -- & -- & -- & -- & 0{,}55 & 0{,}55 \\
+jungle\_\allowbreak{}chess\_\allowbreak{}2pcs\_\allowbreak{}raw\_\allowbreak{}endgame\_\allowbreak{}complete & -- & 0{,}94 & -- & -- & -- & 0{,}94 \\
+kc2 & 0{,}99 & 0{,}84 & -- & -- & -- & 0{,}92 \\
+mfeat-\allowbreak{}morphological & 0{,}26 & 0{,}90 & 0{,}47 & 0{,}17 & 0{,}23 & 0{,}41 \\
+mfeat-\allowbreak{}zernike & 0{,}53 & 0{,}89 & 0{,}68 & -- & -- & 0{,}70 \\
+pc1 & -- & 0{,}64 & -- & -- & -- & 0{,}64 \\
+pc3 & 0{,}93 & -- & 0{,}61 & -- & -- & 0{,}77 \\
+pendigits & 0{,}41 & 0{,}88 & -- & -- & -- & 0{,}64 \\
+qsar-\allowbreak{}biodeg & 0{,}92 & 0{,}96 & 0{,}95 & -- & 0{,}71 & 0{,}89 \\
+satimage & -- & 0{,}96 & 0{,}78 & 0{,}82 & 0{,}32 & 0{,}72 \\
+segment & 0{,}91 & 0{,}93 & -- & -- & -- & 0{,}92 \\
+sonar & -- & -- & -- & -- & 0{,}90 & 0{,}90 \\
+spambase & 0{,}93 & 0{,}79 & -- & 0{,}73 & 0{,}58 & 0{,}76 \\
+steel-\allowbreak{}plates-\allowbreak{}fault & -- & 0{,}80 & 0{,}60 & -- & -- & 0{,}70 \\
+texture & -- & 0{,}90 & 0{,}65 & 0{,}73 & -- & 0{,}76 \\
+vehicle & 0{,}87 & -- & 0{,}76 & -- & 0{,}73 & 0{,}78 \\
+wdbc & 0{,}99 & 0{,}92 & 0{,}97 & 0{,}95 & 0{,}85 & 0{,}93 \\
+wilt & -- & -- & 1{,}00 & 0{,}92 & 0{,}90 & 0{,}94 \\
+\multicolumn{7}{l}{\textit{Bases com \textit{features} categóricas}} \\
+Phishing\allowbreak{}Websites & 0{,}48 & 0{,}66 & -- & -- & 0{,}47 & 0{,}54 \\
+adult & 0{,}68 & 0{,}63 & 0{,}61 & 0{,}62 & -- & 0{,}63 \\
+bank-\allowbreak{}marketing & 0{,}91 & 0{,}50 & 0{,}11 & 0{,}61 & -- & 0{,}53 \\
+car & -- & -- & -- & -- & 0{,}31 & 0{,}31 \\
+connect-\allowbreak{}4 & -- & -- & -- & -- & 0{,}48 & 0{,}48 \\
+credit-\allowbreak{}approval & 0{,}15 & 0{,}65 & -- & -- & 0{,}46 & 0{,}42 \\
+credit-\allowbreak{}g & 0{,}65 & 0{,}73 & -- & 0{,}76 & -- & 0{,}71 \\
+electricity & -- & 0{,}62 & 0{,}24 & 0{,}79 & -- & 0{,}55 \\
+ilpd & 0{,}94 & 0{,}85 & -- & -- & -- & 0{,}90 \\
+kr-\allowbreak{}vs-\allowbreak{}kp & 0{,}26 & 0{,}43 & 0{,}41 & -- & 0{,}61 & 0{,}43 \\
+mushroom & 0{,}53 & 0{,}59 & -- & -- & 0{,}34 & 0{,}49 \\
+splice & 0{,}55 & 0{,}53 & -- & -- & 0{,}39 & 0{,}49 \\
+tic-\allowbreak{}tac-\allowbreak{}toe & $-$0{,}06 & -- & -- & -- & $-$0{,}15 & $-$0{,}10 \\
+vowel & -- & 0{,}98 & -- & -- & -- & 0{,}98 \\
+\end{longtable}
+}
+\vspace{-1.5em}
+\fonte{Elaborada pelo autor.}

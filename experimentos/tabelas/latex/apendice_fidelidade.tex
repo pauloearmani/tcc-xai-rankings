@@ -1,0 +1,69 @@
+{\small\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.0cm} c c c c c c}
+\caption{Percentual de instâncias em que o modelo local do LIME atingiu $R^2 \geq 0{,}5$, por base e modelo (média das cinco sementes). Cat.: número de \textit{features} categóricas. O símbolo $\dagger$ indica percentual abaixo de 10\%, limite abaixo do qual a explicação é descartada.}\label{tab:apendice-fidelidade} \\
+\hline
+Base & Cat. & RL & RF & XGB & LGBM & MLP \\
+\hline \endfirsthead
+\hline Base & Cat. & RL & RF & XGB & LGBM & MLP \\ \hline \endhead
+\hline \endfoot
+Gesture\allowbreak{}Phase\allowbreak{}Segmentation\allowbreak{}Processed & 0 & 100 & 26 & 1$^{\dagger}$ & 1$^{\dagger}$ & 1$^{\dagger}$ \\
+Phishing\allowbreak{}Websites & 30 & 100 & 97 & 0$^{\dagger}$ & 0$^{\dagger}$ & 100 \\
+adult & 8 & 100 & 100 & 89 & 99 & 0$^{\dagger}$ \\
+analcatdata\_\allowbreak{}dmft & 4 & 100 & 0$^{\dagger}$ & 0$^{\dagger}$ & 8$^{\dagger}$ & 0$^{\dagger}$ \\
+balance-\allowbreak{}scale & 0 & 92 & 100 & 98 & 92 & 85 \\
+bank-\allowbreak{}marketing & 9 & 100 & 100 & 100 & 99 & 0$^{\dagger}$ \\
+banknote-\allowbreak{}authentication & 0 & 100 & 100 & 100 & 97 & 100 \\
+blood-\allowbreak{}transfusion-\allowbreak{}service-\allowbreak{}center & 0 & 100 & 93 & 28 & 2$^{\dagger}$ & 100 \\
+breast-\allowbreak{}w & 0 & 100 & 100 & 100 & 94 & 100 \\
+car & 6 & 81 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 64 \\
+churn & 4 & 100 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+climate-\allowbreak{}model-\allowbreak{}simulation-\allowbreak{}crashes & 0 & 35 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+cmc & 7 & 100 & 45 & 57 & 66 & 0$^{\dagger}$ \\
+connect-\allowbreak{}4 & 42 & 100 & 2$^{\dagger}$ & 2$^{\dagger}$ & 2$^{\dagger}$ & 47 \\
+credit-\allowbreak{}approval & 9 & 100 & 100 & 1$^{\dagger}$ & 1$^{\dagger}$ & 100 \\
+credit-\allowbreak{}g & 13 & 100 & 92 & 0$^{\dagger}$ & 2$^{\dagger}$ & 0$^{\dagger}$ \\
+cylinder-\allowbreak{}bands & 17 & 100 & 5$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 100 \\
+default-\allowbreak{}of-\allowbreak{}credit-\allowbreak{}card-\allowbreak{}clients & 0 & 99 & 1$^{\dagger}$ & 1$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+diabetes & 0 & 100 & 100 & 100 & 99 & 0$^{\dagger}$ \\
+dresses-\allowbreak{}sales & 11 & 100 & 0$^{\dagger}$ & 0$^{\dagger}$ & 1$^{\dagger}$ & 100 \\
+electricity & 1 & 100 & 100 & 100 & 100 & 23 \\
+eucalyptus & 5 & 100 & 91 & 2$^{\dagger}$ & 2$^{\dagger}$ & 12 \\
+first-\allowbreak{}order-\allowbreak{}theorem-\allowbreak{}proving & 0 & 98 & 5$^{\dagger}$ & 2$^{\dagger}$ & 3$^{\dagger}$ & 2$^{\dagger}$ \\
+heart-\allowbreak{}statlog & 0 & 100 & 100 & 1$^{\dagger}$ & 100 & 100 \\
+ilpd & 1 & 96 & 96 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+ionosphere & 0 & 100 & 61 & 75 & 2$^{\dagger}$ & 100 \\
+jm1 & 0 & 98 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 98 \\
+jungle\_\allowbreak{}chess\_\allowbreak{}2pcs\_\allowbreak{}raw\_\allowbreak{}endgame\_\allowbreak{}complete & 0 & 100 & 83 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+kc1 & 0 & 99 & 2$^{\dagger}$ & 2$^{\dagger}$ & 2$^{\dagger}$ & 1$^{\dagger}$ \\
+kc2 & 0 & 100 & 100 & 69 & 5$^{\dagger}$ & 23 \\
+kr-\allowbreak{}vs-\allowbreak{}kp & 36 & 99 & 6$^{\dagger}$ & 99 & 0$^{\dagger}$ & 99 \\
+letter & 0 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+mfeat-\allowbreak{}morphological & 0 & 33 & 44 & 15 & 12 & 19 \\
+mfeat-\allowbreak{}zernike & 0 & 43 & 92 & 41 & 0$^{\dagger}$ & 2$^{\dagger}$ \\
+mushroom & 21 & 99 & 99 & 1$^{\dagger}$ & 0$^{\dagger}$ & 99 \\
+numerai28.6 & 0 & 100 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+pc1 & 0 & 99 & 79 & 2$^{\dagger}$ & 1$^{\dagger}$ & 1$^{\dagger}$ \\
+pc3 & 0 & 99 & 99 & 7$^{\dagger}$ & 1$^{\dagger}$ & 1$^{\dagger}$ \\
+pc4 & 0 & 99 & 100 & 3$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+pendigits & 0 & 13 & 57 & 9$^{\dagger}$ & 9$^{\dagger}$ & 7$^{\dagger}$ \\
+phoneme & 0 & 100 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+qsar-\allowbreak{}biodeg & 0 & 99 & 99 & 4$^{\dagger}$ & 0$^{\dagger}$ & 58 \\
+satimage & 0 & 33 & 100 & 25 & 33 & 9$^{\dagger}$ \\
+segment & 0 & 29 & 50 & 0$^{\dagger}$ & 0$^{\dagger}$ & 1$^{\dagger}$ \\
+sick & 21 & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+sonar & 0 & 100 & 100 & 100 & 100 & 100 \\
+spambase & 0 & 96 & 98 & 1$^{\dagger}$ & 3$^{\dagger}$ & 96 \\
+splice & 60 & 100 & 100 & 0$^{\dagger}$ & 0$^{\dagger}$ & 73 \\
+steel-\allowbreak{}plates-\allowbreak{}fault & 0 & 73 & 29 & 27 & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+texture & 0 & 2$^{\dagger}$ & 55 & 10 & 4$^{\dagger}$ & 4$^{\dagger}$ \\
+tic-\allowbreak{}tac-\allowbreak{}toe & 9 & 100 & 2$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 100 \\
+vehicle & 0 & 61 & 53 & 21 & 1$^{\dagger}$ & 41 \\
+vowel & 2 & 0$^{\dagger}$ & 32 & 1$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+wall-\allowbreak{}robot-\allowbreak{}navigation & 0 & 95 & 6$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+wdbc & 0 & 99 & 100 & 100 & 99 & 99 \\
+wilt & 0 & 99 & 97 & 95 & 94 & 97 \\
+wine-\allowbreak{}quality-\allowbreak{}red & 0 & 99 & 54 & 1$^{\dagger}$ & 0$^{\dagger}$ & 0$^{\dagger}$ \\
+\end{longtable}
+}
+\vspace{-1.5em}
+\fonte{Elaborada pelo autor.}

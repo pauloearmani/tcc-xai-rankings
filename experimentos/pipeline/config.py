@@ -8,16 +8,23 @@ Tudo que é ESCOLHA METODOLÓGICA fica aqui, num lugar só, para:
 
 Itens marcados com  # DECIDIR COM O VANDER  são valores provisórios.
 """
+import os
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Pastas
 # ---------------------------------------------------------------------------
+# VARIANTE: vazio = experimento principal. "lime_disc" = resultados do
+# lime_discretizado.py (LIME com discretização). Escolhida pela variável de
+# ambiente TCC_VARIANTE, por exemplo:  TCC_VARIANTE=lime_disc python pipeline/analisar.py
+VARIANTE = os.environ.get("TCC_VARIANTE", "")
+_SUFIXO = f"_{VARIANTE}" if VARIANTE else ""
+
 RAIZ = Path(__file__).resolve().parent.parent          # .../experimentos
 PASTA_DADOS = RAIZ / "dados"                           # CSVs baixados
-PASTA_RESULTADOS = RAIZ / "resultados"                 # cache por base/modelo/seed
-PASTA_TABELAS = RAIZ / "tabelas"                       # saídas agregadas (.csv)
-PASTA_FIGURAS = RAIZ / "figuras"                       # saídas agregadas (.pdf/.png)
+PASTA_RESULTADOS = RAIZ / f"resultados{_SUFIXO}"       # cache por base/modelo/seed
+PASTA_TABELAS = RAIZ / f"tabelas{_SUFIXO}"             # saídas agregadas (.csv)
+PASTA_FIGURAS = RAIZ / f"figuras{_SUFIXO}"             # saídas agregadas (.pdf/.png)
 
 # ---------------------------------------------------------------------------
 # Reprodutibilidade (Cap. 3, Seção 3.1)
@@ -43,6 +50,8 @@ MAX_INSTANCIAS = 20000               # DECIDIR COM O VANDER
 # comparável entre modelos, não o ótimo absoluto.
 # ---------------------------------------------------------------------------
 MODELOS = ["LR", "RF", "XGB", "LGBM", "MLP"]
+# Siglas usadas nas tabelas e figuras da monografia (texto em português: RL = Regressão Logística)
+ROTULOS = {"LR": "RL", "RF": "RF", "XGB": "XGB", "LGBM": "LGBM", "MLP": "MLP"}
 
 GRADES = {
     "LR": {"C": [0.01, 0.1, 1.0, 10.0]},
