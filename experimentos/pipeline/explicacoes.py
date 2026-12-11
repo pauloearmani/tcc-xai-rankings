@@ -14,11 +14,11 @@ Convenções importantes (vão para o texto do Cap. 3/4):
     das atribuições das suas colunas (para o SHAP isso é exato, pela
     aditividade dos valores de Shapley), e só depois se toma o valor absoluto.
   * Espaço de saída do SHAP: o TreeSHAP explica a margem (log-odds) no XGB e no
-    LGBM e a probabilidade no RF; o LinearSHAP explica log-odds na LR; o
+    LGBM e a probabilidade no RF; o LinearSHAP explica log-odds na Regressão Logística; o
     KernelSHAP explica a probabilidade no MLP. Isso muda as magnitudes, não a
-    definição de ranking dentro de um modelo. Registrar como limitação.
+    definição de ranking dentro de um modelo. Discutido nas limitações (Cap. 5).
 
-Fidelidade (responde ao comentário 4 da banca: "de onde vem a probabilidade?"):
+Fidelidade (Cap. 3, Seção 3.6):
   * LIME: R² do modelo linear local na vizinhança ponderada (exp.score) e
     |f(x) - g(x)|, onde f(x) é a probabilidade da classe predita dada pelo
     modelo e g(x) é a predição do substituto local na própria instância.

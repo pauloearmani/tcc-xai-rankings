@@ -6,7 +6,9 @@ Tudo que é ESCOLHA METODOLÓGICA fica aqui, num lugar só, para:
      antes da execução e reportados integralmente");
   2. ser copiado para a monografia sem precisar caçar no código.
 
-Itens marcados com  # DECIDIR COM O VANDER  são valores provisórios.
+Os valores abaixo são os usados em todos os resultados da monografia. As análises
+de sensibilidade (Cap. 4) variam o piso, a tolerância, o filtro de fidelidade e a
+discretização do LIME a partir deles.
 """
 import os
 from pathlib import Path
@@ -27,7 +29,7 @@ PASTA_TABELAS = RAIZ / f"tabelas{_SUFIXO}"             # saídas agregadas (.csv
 PASTA_FIGURAS = RAIZ / f"figuras{_SUFIXO}"             # saídas agregadas (.pdf/.png)
 
 # ---------------------------------------------------------------------------
-# Reprodutibilidade (Cap. 3, Seção 3.1)
+# Reprodutibilidade (Cap. 3, Seção 3.10)
 # ---------------------------------------------------------------------------
 SEMENTE_PARTICAO = 0                 # a divisão treino/val/teste é fixa
 SEMENTE_BUSCA = 0                    # seed usada na busca de hiperparâmetros
@@ -41,8 +43,8 @@ FRACAO_VALIDACAO = 0.2
 FRACAO_TESTE = 0.2
 
 # Bases muito grandes deixam o treino lento sem mudar a pergunta de pesquisa.
-# None = usa a base inteira. Se o tempo apertar, usar p.ex. 20000.
-MAX_INSTANCIAS = 20000               # DECIDIR COM O VANDER
+# Bases maiores são subamostradas de forma estratificada (None = base inteira).
+MAX_INSTANCIAS = 20000
 
 # ---------------------------------------------------------------------------
 # Modelos e espaços de busca (Cap. 3, Seção 3.4) — Grid Search na validação
@@ -64,12 +66,12 @@ GRADES = {
 # Métrica usada para escolher hiperparâmetros na validação
 METRICA_SELECAO = "f1_macro"
 
-# Critério de "desempenho comparável" (cobrado pela banca, comentário 2).
+# Critério de desempenho comparável (Cap. 3, Seção 3.4.1).
 # Um modelo entra na análise de concordância da base se o seu F1 macro médio
 # no teste estiver a no máximo TOLERANCIA_F1 do melhor modelo daquela base.
-TOLERANCIA_F1 = 0.05                 # DECIDIR COM O VANDER
+TOLERANCIA_F1 = 0.05                 # sensibilidade: 0,10 e sem tolerância
 # Piso absoluto: base em que nenhum modelo passa disso sai do estudo.
-PISO_F1 = 0.60                       # DECIDIR COM O VANDER
+PISO_F1 = 0.60                       # sensibilidade: 0,70 e 0,80
 
 # ---------------------------------------------------------------------------
 # Explicações (Cap. 3, Seção 3.5)
@@ -79,7 +81,7 @@ N_BACKGROUND_KERNEL = 10             # centróides k-means usados como fundo do 
 NSAMPLES_KERNEL = "auto"             # nº de coalizões do KernelSHAP ("auto" = 2*d + 2048)
 
 LIME_NUM_SAMPLES = 5000              # vizinhos gerados por instância (padrão da biblioteca)
-LIME_DISCRETIZAR = False             # False: pesos contínuos, comparáveis ao SHAP. DECIDIR COM O VANDER
+LIME_DISCRETIZAR = False             # False: pesos contínuos, comparáveis ao SHAP (variante discretizada: lime_discretizado.py)
 LIME_KERNEL_WIDTH = None             # None = padrão da biblioteca: 0.75 * sqrt(nº de colunas)
 
 # ---------------------------------------------------------------------------
@@ -90,6 +92,6 @@ KS_JACCARD = [3, 5, 10]
 # ---------------------------------------------------------------------------
 # Fidelidade (Cap. 3, Seção 3.6) — limiar de exclusão
 # Para o LIME, usamos o R² do modelo substituto local (exp.score).
-# Por enquanto só REGISTRAMOS; o filtro é aplicado na análise.
+# O R² é registrado por instância; o filtro é aplicado na análise (analisar.py).
 # ---------------------------------------------------------------------------
-LIMIAR_FIDELIDADE_LIME_R2 = 0.5      # DECIDIR COM O VANDER
+LIMIAR_FIDELIDADE_LIME_R2 = 0.5      # sensibilidade: análise sem o filtro
