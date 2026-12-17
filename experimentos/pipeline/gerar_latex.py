@@ -28,6 +28,22 @@ import config
 SAIDA = config.PASTA_TABELAS / "latex"
 MODELOS = config.MODELOS
 
+_N_EXPL = {}
+
+
+def n_explicadas():
+    """Instâncias explicadas por base: N_EXPLICAR, ou o teste inteiro quando ele é menor."""
+    if not _N_EXPL:
+        for p in sorted(config.PASTA_RESULTADOS.glob("*/*_s0.pkl")):
+            if p.parent.name not in _N_EXPL:
+                with open(p, "rb") as fh:
+                    _N_EXPL[p.parent.name] = len(pickle.load(fh)["indices"])
+    return _N_EXPL
+
+
+def n_expl_bases(bases):
+    """Vetor com o número de instâncias explicadas de cada base em `bases`."""
+    return np.array([n_explicadas()[b] for b in bases])
 
 def R(m):
     """Sigla do modelo nas tabelas (RL para a Regressão Logística)."""
@@ -180,7 +196,7 @@ def tab_fidelidade(fid, conc):
         sub = g.xs(m, level="modelo") if m in g.index.get_level_values("modelo") else None
         if sub is None:
             continue
-        excl = int(((sub.lime_frac_acima_limiar * config.N_EXPLICAR) < 10).sum())
+        excl = int(((sub.lime_frac_acima_limiar * n_expl_bases(sub.index)) < 10).sum())
         linhas.append(f"{R(m)} & {f(sub.lime_r2_mediana.median())} & {f(100 * sub.lime_frac_acima_limiar.mean(), 0)} & {excl} de {len(sub)} \\\\")
     escrever("fidelidade.tex", "\n".join([
         r"\begin{table}[htb]", r"\centering",
@@ -285,7 +301,8 @@ def tab_visao_geral(carac, desemp, conc, principal, mac):
     n_exec = len(pkls)
     # a Regressão Logística é determinística: treinada uma vez por base (as sementes variam o LIME)
     n_treinados = sum(1 for p in pkls if not (p.name.startswith("LR_") and not p.name.endswith("_s0.pkl")))
-    n_expl = n_exec * config.N_EXPLICAR * 2
+    # todas as execuções de uma base explicam as mesmas instâncias (menos de 100 quando o teste é menor)
+    n_expl = sum(n_explicadas()[p.parent.name] for p in pkls) * 2
     linhas = [
         ("Bases de dados", inteiro(n_bases)),
         ("Bases que atingiram o piso de desempenho", mac["NBasesValidas"]),
@@ -352,7 +369,7 @@ def tab_fid_mascara(fid, desemp, fidl, mac):
 
     # LIME nas explicações que o filtro de R2 descarta (semente 0)
     s0 = fidl[fidl.semente == 0].set_index(["base", "modelo"])
-    desc = s0[s0.lime_frac_acima_limiar * config.N_EXPLICAR < 10].index
+    desc = s0[s0.lime_frac_acima_limiar * n_expl_bases(s0.index.get_level_values("base")) < 10].index
     q = pv.loc[pv.index.intersection(desc)]
     mac["FidDescN"] = str(len(q))
     if len(q):
@@ -389,6 +406,51 @@ def tab_estabilidade(est, desemp, mac):
     mlp = est[(est.modelo == "MLP")]
     for e in ["SHAP", "LIME"]:
         mac[f"Estab{e}MLP"] = f(mlp[mlp.explicador == e].spearman_entre_sementes.mean())
+
+
+def h1_estabilidade(conc, desemp, est, mac):
+    """H1 reformulada: concordância SHAP x LIME no mesmo modelo comparada com a
+    estabilidade de cada explicador entre sementes (Wilcoxon pareado por base).
+    Usa os rankings sem filtro de fidelidade dos dois lados, como na estabilidade;
+    a versão com filtro entra como verificação."""
+    ok = desemp[desemp.base_valida & desemp.comparavel][["base", "modelo"]]
+    e = est.merge(ok, on=["base", "modelo"]).pivot_table(
+        index=["base", "modelo"], columns="explicador", values="spearman_entre_sementes").reset_index()
+    res = {}
+    for filtro in (False, True):
+        q = conc[(conc.eixo == 1) & (conc.par == "SHAPxLIME") & conc.comparavel & (conc.filtro_fidelidade == filtro)]
+        sl = q.groupby(["base", "modelo"]).spearman.mean().rename("SL").reset_index()
+        m = sl.merge(e, on=["base", "modelo"]).dropna()
+        pb = m.groupby("base")[["SL", "SHAP", "LIME"]].mean()
+        res[filtro] = (m, pb)
+    m, pb = res[False]
+    mac["HUmEstabN"] = str(len(pb))
+    mac["HUmEstabSL"] = f(pb.SL.mean())
+    for ex in ["SHAP", "LIME"]:
+        mac[f"HUmEstab{ex}"] = f(pb[ex].mean())
+        mac[f"HUmEstabP{ex}"] = valor_p(wilcoxon(pb.SL, pb[ex]).pvalue)
+        mac[f"HUmEstabBases{ex}"] = str(int((pb.SL < pb[ex]).sum()))
+    mf, pbf = res[True]
+    mac["HUmEstabFiltroN"] = str(len(pbf))
+    mac["HUmEstabFiltroPLIME"] = valor_p(wilcoxon(pbf.SL, pbf.LIME).pvalue)
+    linhas = []
+    for mod in MODELOS:
+        g = m[m.modelo == mod]
+        if len(g) < 2:
+            continue
+        p = wilcoxon(g.SL, g.LIME).pvalue
+        pv = f(p, 3) if p >= 0.001 else "< 0{,}001"
+        linhas.append(f"{R(mod)} & {len(g)} & {f(g.SL.mean())} & {f(g.SHAP.mean())} & {f(g.LIME.mean())} & ${pv}$ \\\\")
+        if mod == "MLP":
+            mac["HUmEstabMLPSL"] = f(g.SL.mean())
+            mac["HUmEstabMLPLIME"] = f(g.LIME.mean())
+            mac["HUmEstabMLPP"] = valor_p(p)
+    escrever("h1_estabilidade.tex", "\n".join([
+        r"\begin{table}[htb]", r"\centering", r"\small",
+        r"\caption{Hipótese~1: concordância entre SHAP e LIME no mesmo modelo (Spearman) e estabilidade de cada explicador entre sementes, médias entre bases. O valor $p$ é do teste de Wilcoxon pareado por base entre a concordância SHAP $\times$ LIME e a estabilidade do LIME.}\label{tab:h1-estabilidade}",
+        r"\begin{tabular}{l c c c c c}", r"\hline",
+        r"Modelo & Bases & SHAP $\times$ LIME & Estab. SHAP & Estab. LIME & $p$ \\", r"\hline",
+        *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
 
 
 def tab_sensibilidade_piso(sens, mac):
@@ -444,7 +506,7 @@ def estudo_caso(base, desemp, principal, fidl, mac, k=5):
     for (a, b), v in pares.items():
         mac[f"Caso{a}{b}"] = f(v)
     s0 = fidl[(fidl.base == base)].groupby("modelo").lime_frac_acima_limiar.mean()
-    mac["CasoLIMEDescartados"] = str(int((s0 * config.N_EXPLICAR < 10).sum()))
+    mac["CasoLIMEDescartados"] = str(int((s0 * n_explicadas()[base] < 10).sum()))
     return cols, top1, pares
 
 
@@ -554,11 +616,11 @@ def apendice_fidelidade(fidl, carac):
         for m in MODELOS:
             v = g.loc[base, m] if m in g.columns else np.nan
             t = f(100 * v, 0)
-            cel.append(t + ("$^{\\dagger}$" if not np.isnan(v) and v * config.N_EXPLICAR < 10 else ""))
+            cel.append(t + ("$^{\\dagger}$" if not np.isnan(v) and v * n_explicadas()[base] < 10 else ""))
         linhas.append(f"{nome_base(base)} & {int(cat.get(base, 0))} & " + " & ".join(cel) + r" \\")
     cab = "Base & Cat. & " + " & ".join(R(m) for m in MODELOS) + r" \\"
     _longtable("apendice_fidelidade.tex", r">{\raggedright\arraybackslash}p{5.0cm} c c c c c c",
-               r"Percentual de instâncias em que o modelo local do LIME atingiu $R^2 \geq 0{,}5$, por base e modelo (média das cinco sementes). Cat.: número de \textit{features} categóricas. O símbolo $\dagger$ indica percentual abaixo de 10\%, limite abaixo do qual a explicação é descartada.",
+               r"Percentual de instâncias em que o modelo local do LIME atingiu $R^2 \geq 0{,}5$, por base e modelo (média das cinco sementes). Cat.: número de \textit{features} categóricas. O símbolo $\dagger$ indica menos de 10 instâncias acima do limiar, limite abaixo do qual a explicação é descartada.",
                "tab:apendice-fidelidade", cab, linhas)
 
 
@@ -604,7 +666,7 @@ def lime_discretizado(fid, principal, carac, mac):
         for m in MODELOS:
             sub = g.xs(m, level="modelo")
             r = {"r2": sub.lime_r2_mediana.median(),
-                 "desc": int(((sub.lime_frac_acima_limiar * config.N_EXPLICAR) < 10).sum()),
+                 "desc": int(((sub.lime_frac_acima_limiar * n_expl_bases(sub.index)) < 10).sum()),
                  "n": len(sub),
                  "e1": e1.xs(m, level="modelo").mean() if m in e1.index.get_level_values("modelo") else np.nan}
             if fmask is not None:
@@ -701,6 +763,7 @@ def main():
     est = ler_extra("estabilidade.csv")
     if est is not None:
         tab_estabilidade(est, desemp, mac)
+        h1_estabilidade(conc, desemp, est, mac)
     sens = ler_extra("sensibilidade_piso.csv")
     if sens is not None:
         tab_sensibilidade_piso(sens, mac)

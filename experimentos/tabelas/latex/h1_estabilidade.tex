@@ -1,0 +1,17 @@
+\begin{table}[htb]
+\centering
+\small
+\caption{Hipótese~1: concordância entre SHAP e LIME no mesmo modelo (Spearman) e estabilidade de cada explicador entre sementes, médias entre bases. O valor $p$ é do teste de Wilcoxon pareado por base entre a concordância SHAP $\times$ LIME e a estabilidade do LIME.}\label{tab:h1-estabilidade}
+\begin{tabular}{l c c c c c}
+\hline
+Modelo & Bases & SHAP $\times$ LIME & Estab. SHAP & Estab. LIME & $p$ \\
+\hline
+RL & 26 & 0{,}74 & 1{,}00 & 0{,}94 & $< 0{,}001$ \\
+RF & 40 & 0{,}76 & 0{,}96 & 0{,}87 & $< 0{,}001$ \\
+XGB & 46 & 0{,}70 & 0{,}97 & 0{,}85 & $< 0{,}001$ \\
+LGBM & 44 & 0{,}69 & 0{,}96 & 0{,}82 & $< 0{,}001$ \\
+MLP & 40 & 0{,}61 & 0{,}85 & 0{,}68 & $0{,}142$ \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}

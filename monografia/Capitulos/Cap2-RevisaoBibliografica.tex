@@ -118,11 +118,12 @@ A Regressão Logística \cite{Cox1958} é o modelo paramétrico linear de refer�
 P(y = 1 \mid \mathbf{x}) \;=\; \sigma(\mathbf{w}^\top \mathbf{x} + b) \;=\; \frac{1}{1 + e^{-(\mathbf{w}^\top \mathbf{x} + b)}},
 \label{eq:logreg-binaria}
 \end{equation}
-onde $\mathbf{w} \in \mathbb{R}^d$ é o vetor de coeficientes e $b \in \mathbb{R}$ é o intercepto. Para o caso multiclasse, generaliza-se via \textit{softmax}:
+onde $\mathbf{w} \in \mathbb{R}^d$ é o vetor de coeficientes e $b \in \mathbb{R}$ é o intercepto. O modelo é chamado de linear, apesar da exponencial presente na sigmoide, porque depende de $\mathbf{x}$ apenas por meio da combinação linear $\mathbf{w}^\top \mathbf{x} + b$. Equivalentemente, o logaritmo da razão de chances, $\log\big[P(y=1 \mid \mathbf{x}) / \big(1 - P(y=1 \mid \mathbf{x})\big)\big] = \mathbf{w}^\top \mathbf{x} + b$, é uma função linear das \textit{features}. A sigmoide é monotônica e apenas converte esse valor em probabilidade; assim, com limiar de 0,5, a fronteira de decisão é o conjunto $\{\mathbf{x} : \mathbf{w}^\top \mathbf{x} + b = 0\}$, isto é, um hiperplano no espaço das \textit{features}. Para o caso multiclasse, generaliza-se via \textit{softmax}:
 \begin{equation}
 P(y = k \mid \mathbf{x}) \;=\; \frac{e^{\mathbf{w}_k^\top \mathbf{x} + b_k}}{\sum_{j=1}^{K} e^{\mathbf{w}_j^\top \mathbf{x} + b_j}}.
 \label{eq:logreg-multiclasse}
 \end{equation}
+Nesse caso, a fronteira de decisão entre cada par de classes também é um hiperplano.
 
 O treinamento minimiza a log-perda (também chamada de \textit{cross-entropy})
 \begin{equation}
@@ -268,7 +269,7 @@ onde
 \end{equation}
 e $\mathcal{Z}$ é o conjunto de vizinhos amostrados em torno de $\mathbf{x}$ por meio de perturbações.
 
-Em termos práticos, para explicar a predição $f(\mathbf{x})$ o LIME executa os seguintes passos: amostra $N$ vizinhos $\mathbf{z}_1, \ldots, \mathbf{z}_N$ em torno de $\mathbf{x}$, perturbando aleatoriamente cada \textit{feature} (em dados tabulares, tipicamente por amostragem da distribuição marginal observada no treino, com discretização opcional para \textit{features} contínuas); calcula as predições $f(\mathbf{z}_n)$ para cada vizinho; atribui a cada vizinho um peso $\pi_{\mathbf{x}}(\mathbf{z}_n)$ inversamente relacionado à sua distância a $\mathbf{x}$; ajusta um modelo linear esparso (\textit{Ridge} ou LASSO) sobre os pares $(\mathbf{z}_n, f(\mathbf{z}_n))$ ponderados por $\pi_{\mathbf{x}}$; e retorna os coeficientes desse modelo linear como pesos das \textit{features} na explicação local. Os hiperparâmetros principais são o número de vizinhos $N$, a largura do \textit{kernel} $\sigma$, o número máximo de \textit{features} no modelo local $K$ e, em dados tabulares, a opção de discretização de \textit{features} contínuas (que reporta condições do tipo ``$x_j > c$'' em vez de pesos contínuos).
+Em termos práticos, para explicar a predição $f(\mathbf{x})$ o LIME executa os seguintes passos: amostra $N$ vizinhos $\mathbf{z}_1, \ldots, \mathbf{z}_N$ em torno de $\mathbf{x}$, perturbando aleatoriamente cada \textit{feature} (em dados tabulares, tipicamente por amostragem da distribuição marginal observada no treino, com discretização opcional para \textit{features} contínuas); calcula as predições $f(\mathbf{z}_n)$ para cada vizinho; atribui a cada vizinho um peso $\pi_{\mathbf{x}}(\mathbf{z}_n)$ inversamente relacionado à sua distância a $\mathbf{x}$; ajusta um modelo linear esparso (\textit{Ridge} ou LASSO) sobre os pares $(\mathbf{z}_n, f(\mathbf{z}_n))$ ponderados por $\pi_{\mathbf{x}}$, isto é, um hiperplano que aproxima a superfície de decisão do modelo na vizinhança de $\mathbf{x}$; e retorna os coeficientes desse modelo linear como pesos das \textit{features} na explicação local. Os hiperparâmetros principais são o número de vizinhos $N$, a largura do \textit{kernel} $\sigma$, o número máximo de \textit{features} no modelo local $K$ e, em dados tabulares, a opção de discretização de \textit{features} contínuas (que reporta condições do tipo ``$x_j > c$'' em vez de pesos contínuos).
 
 Em estudos comparativos, o LIME se mostra menos robusto que o SHAP, em razão de limitações reconhecidas:
 
