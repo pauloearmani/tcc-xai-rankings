@@ -1,0 +1,16 @@
+\begin{table}[htb]
+\centering
+\caption{Concordância no topo do \textit{ranking} para diferentes tamanhos de topo: Jaccard@$k$ médio entre bases, com o número de bases entre parênteses. A primeira linha compara SHAP e LIME no mesmo modelo (Eixo~1); as demais comparam pares de modelos de árvores com pares de famílias diferentes (Eixo~2). O índice não é calculado quando $k$ é maior ou igual ao número de \textit{features} da base.}\label{tab:jaccard-k}
+\begin{tabular}{l c c c}
+\hline
+Comparação & $k = 3$ & $k = 5$ & $k = 10$ \\
+\hline
+SHAP $\times$ LIME, mesmo modelo & 0{,}57 (41) & 0{,}61 (37) & 0{,}63 (29) \\
+SHAP, árvores entre si & 0{,}70 (35) & 0{,}68 (31) & 0{,}72 (24) \\
+SHAP, famílias diferentes & 0{,}53 (35) & 0{,}55 (31) & 0{,}57 (24) \\
+LIME, árvores entre si & 0{,}65 (16) & 0{,}59 (13) & 0{,}57 (10) \\
+LIME, famílias diferentes & 0{,}43 (16) & 0{,}41 (13) & 0{,}39 (10) \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}

@@ -1,17 +1,18 @@
 \begin{table}[htb]
 \centering
 \small
-\caption{Hipótese~3 com diferentes medidas de colinearidade: correlação de Spearman, calculada entre as bases, entre a medida e a concordância média entre modelos, com o valor $p$ e o número de bases. Numéricas: apenas \textit{features} numéricas; todas: inclui as categóricas, codificadas por \textit{one-hot encoding} sem uma das colunas.}\label{tab:colinearidade}
-\begin{tabular}{l c c c c c c}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Hipótese~3 com diferentes medidas de colinearidade: correlação de Spearman, calculada entre as bases, entre a medida e a concordância média entre modelos, com o valor $p$ e o número de bases. A primeira linha é a medida prevista na Hipótese~3; as medidas de VIF são exploratórias, e a coluna $p$ Holm traz o valor $p$ corrigido pelo método de Holm dentro das quatro medidas de cada explicador. Numéricas: apenas \textit{features} numéricas; todas: inclui as categóricas, codificadas por \textit{one-hot encoding} sem uma das colunas.}\label{tab:colinearidade}
+\begin{tabular}{l c c c c c c c c}
 \hline
- & \multicolumn{3}{c}{SHAP} & \multicolumn{3}{c}{LIME} \\
-Medida & $\rho$ & $p$ & Bases & $\rho$ & $p$ & Bases \\
+ & \multicolumn{4}{c}{SHAP} & \multicolumn{4}{c}{LIME} \\
+Medida & $\rho$ & $p$ & $p$ Holm & Bases & $\rho$ & $p$ & $p$ Holm & Bases \\
 \hline
-$|r|$ médio (numéricas) & $-$0{,}21 & $0{,}174$ & 42 & 0{,}02 & $0{,}935$ & 26 \\
-VIF médio (numéricas) & $-$0{,}37 & $0{,}016$ & 42 & $-$0{,}22 & $0{,}278$ & 26 \\
-Média dos 5 maiores VIF (numéricas) & $-$0{,}40 & $0{,}009$ & 42 & $-$0{,}28 & $0{,}159$ & 26 \\
-VIF médio (todas) & $-$0{,}12 & $0{,}403$ & 49 & $-$0{,}04 & $0{,}836$ & 31 \\
-Média dos 5 maiores VIF (todas) & $-$0{,}14 & $0{,}327$ & 49 & $-$0{,}10 & $0{,}590$ & 31 \\
+$|r|$ médio (numéricas) & $-$0{,}21 & $0{,}174$ & -- & 42 & 0{,}02 & $0{,}935$ & -- & 26 \\
+VIF médio (numéricas) & $-$0{,}37 & $0{,}016$ & $0{,}048$ & 42 & $-$0{,}22 & $0{,}278$ & $0{,}833$ & 26 \\
+Média dos 5 maiores VIF (numéricas) & $-$0{,}40 & $0{,}009$ & $0{,}035$ & 42 & $-$0{,}28 & $0{,}159$ & $0{,}638$ & 26 \\
+VIF médio (todas) & $-$0{,}12 & $0{,}403$ & $0{,}653$ & 49 & $-$0{,}04 & $0{,}836$ & $1{,}000$ & 31 \\
+Média dos 5 maiores VIF (todas) & $-$0{,}14 & $0{,}327$ & $0{,}653$ & 49 & $-$0{,}10 & $0{,}590$ & $1{,}000$ & 31 \\
 \hline
 \end{tabular}
 \fonte{Elaborada pelo autor.}

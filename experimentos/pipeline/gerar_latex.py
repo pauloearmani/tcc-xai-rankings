@@ -288,6 +288,16 @@ def valor_p(p):
     return "= " + f(p, 3) if p >= 0.001 else "< 0{,}001"
 
 
+def holm(ps):
+    """Valores p ajustados pelo método de Holm (controle do erro por família)."""
+    ps = np.asarray(ps, dtype=float)
+    adj, atual = np.empty(len(ps)), 0.0
+    for r, i in enumerate(np.argsort(ps)):
+        atual = max(atual, min(1.0, (len(ps) - r) * ps[i]))
+        adj[i] = atual
+    return adj
+
+
 def ler_extra(nome):
     arq = config.PASTA_TABELAS / nome
     return pd.read_csv(arq) if arq.exists() else None
@@ -353,6 +363,18 @@ def tab_fid_mascara(fid, desemp, fidl, mac):
         *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
 
     pv = fid.pivot_table(index=["base", "modelo"], columns="selecao", values=["fid_mais", "fid_menos"])
+    # Fid+ SHAP x LIME por modelo: o viés de definição (remoção pela média) pesa na RL e no MLP,
+    # não no TreeSHAP; a vantagem nas árvores indica que ela não vem só disso.
+    dif, parv = {}, []
+    for m in MODELOS:
+        q = pv["fid_mais"].xs(m, level="modelo")[["SHAP", "LIME"]].dropna()
+        dif[m] = (q.SHAP - q.LIME).mean()
+        if m in ("RF", "XGB", "LGBM"):
+            parv.append(wilcoxon(q.SHAP, q.LIME).pvalue)
+    arv = [dif[m] for m in ("RF", "XGB", "LGBM")]
+    mac["FidDifArvMin"], mac["FidDifArvMax"] = f(min(arv)), f(max(arv))
+    mac["FidPArvMax"] = f(np.ceil(max(parv) * 1000) / 1000, 3)
+    mac["FidDifMLP"] = f(dif["MLP"])
     for s, nome in [("SHAP", "SHAP"), ("LIME", "LIME"), ("aleatorio", "Aleat")]:
         mac[f"FidMais{nome}"] = f(tot.loc[s, "fid_mais"])
         mac[f"FidMenos{nome}"] = f(tot.loc[s, "fid_menos"])
@@ -406,6 +428,74 @@ def tab_estabilidade(est, desemp, mac):
     mlp = est[(est.modelo == "MLP")]
     for e in ["SHAP", "LIME"]:
         mac[f"Estab{e}MLP"] = f(mlp[mlp.explicador == e].spearman_entre_sementes.mean())
+
+
+def coef_categoricas(conc, carac, mac):
+    """Concordância dos coeficientes da RL com SHAP e LIME, separando as bases
+    só com features numéricas das bases com features categóricas (one-hot)."""
+    q = conc[(conc.eixo == 1) & conc.comparavel & ~conc.filtro_fidelidade & (conc.modelo == "LR")]
+    cat = carac.set_index("base").n_categoricas > 0
+    for par, nome in [("SHAPxCOEF", "SHAP"), ("LIMExCOEF", "LIME")]:
+        g = q[q.par == par].groupby("base").spearman.mean()
+        c = cat.reindex(g.index).fillna(False).astype(bool)
+        mac[f"Coef{nome}Num"] = f(g[~c].mean())
+        mac[f"Coef{nome}Cat"] = f(g[c].mean())
+        mac[f"Coef{nome}P"] = valor_p(mannwhitneyu(g[c], g[~c]).pvalue)
+        mac["CoefNBasesNum"], mac["CoefNBasesCat"] = str(int((~c).sum())), str(int(c.sum()))
+
+
+def mlp_parada(pa, desemp, mac):
+    """MLP com e sem parada antecipada (mlp_parada_antecipada.py), com hiperparâmetros
+    escolhidos de novo com parada antecipada. Comparação interna: as duas versões
+    foram treinadas no mesmo ambiente."""
+    pa = pa.set_index("base")
+    dif = pa.f1_com_rebusca - pa.f1_sem
+    mac["PAPiora"] = str(int((dif < -0.01).sum()))
+    mac["PAIgual"] = str(int((dif.abs() <= 0.01).sum()))
+    mac["PAMelhora"] = str(int((dif > 0.01).sum()))
+    mac["PANBases"] = str(len(pa))
+    mac["PADifMedia"] = f(-dif.mean())
+    mac["PAP"] = valor_p(wilcoxon(pa.f1_com_rebusca, pa.f1_sem).pvalue)
+    r = spearmanr(pa.n_treino, dif)
+    mac["PARho"], mac["PARhoP"] = f(r.statistic), valor_p(r.pvalue)
+    valida = desemp.groupby("base").base_valida.first()
+    outros = desemp[desemp.modelo != "MLP"].groupby("base").f1_media.max()
+    v = pa[valida.reindex(pa.index).fillna(False).astype(bool)]
+    sem = desemp[desemp.modelo == "MLP"].set_index("base").comparavel.reindex(v.index)
+    com = v.f1_com_rebusca >= np.maximum(outros.reindex(v.index), v.f1_com_rebusca) - config.TOLERANCIA_F1
+    mac["PABasesValidas"] = str(len(v))
+    mac["PACompSem"], mac["PACompCom"] = str(int(sem.sum())), str(int(com.sum()))
+    if "credit-g" in pa.index:
+        mac["PACreditCom"] = f(pa.loc["credit-g", "f1_com_rebusca"])
+        mac["PACreditSem"] = f(pa.loc["credit-g", "f1_sem"])
+
+
+def tab_jaccard_k(principal, mac):
+    """Jaccard@k para k = 3, 5 e 10: eixo 1 (SHAP x LIME) e eixo 2 (árvores entre si x
+    famílias diferentes), média entre bases, com Wilcoxon pareado por base no eixo 2."""
+    arv = {"RF", "XGB", "LGBM"}
+    ks = [f"jaccard@{k}" for k in config.KS_JACCARD]
+    e1 = principal[(principal.eixo == 1) & (principal.par == "SHAPxLIME")]
+    e2 = principal[principal.eixo == 2].copy()
+    e2["tipo"] = ["intra" if (a in arv and b in arv) else "entre" for a, b in zip(e2.modelo_1, e2.modelo_2)]
+    linhas, n_bases, ps = [], {}, []
+    cel = []
+    for j in ks:
+        s = e1.groupby("base")[j].mean().dropna()
+        cel.append(f"{f(s.mean())} ({len(s)})")
+    linhas.append(r"SHAP $\times$ LIME, mesmo modelo & " + " & ".join(cel) + r" \\")
+    for ex in ["SHAP", "LIME"]:
+        q = {j: e2[e2.explicador == ex].groupby(["base", "tipo"])[j].mean().unstack().dropna() for j in ks}
+        for tipo, rot in [("intra", "árvores entre si"), ("entre", "famílias diferentes")]:
+            linhas.append(f"{ex}, {rot} & " + " & ".join(f"{f(q[j][tipo].mean())} ({len(q[j])})" for j in ks) + r" \\")
+        ps += [wilcoxon(q[j].intra, q[j].entre).pvalue for j in ks]
+    mac["JacKPMax"] = f(np.ceil(max(ps) * 1000) / 1000, 3)
+    escrever("jaccard_k.tex", "\n".join([
+        r"\begin{table}[htb]", r"\centering",
+        r"\caption{Concordância no topo do \textit{ranking} para diferentes tamanhos de topo: Jaccard@$k$ médio entre bases, com o número de bases entre parênteses. A primeira linha compara SHAP e LIME no mesmo modelo (Eixo~1); as demais comparam pares de modelos de árvores com pares de famílias diferentes (Eixo~2). O índice não é calculado quando $k$ é maior ou igual ao número de \textit{features} da base.}\label{tab:jaccard-k}",
+        r"\begin{tabular}{l c c c}", r"\hline",
+        r"Comparação & $k = 3$ & $k = 5$ & $k = 10$ \\", r"\hline",
+        *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
 
 
 def h1_estabilidade(conc, desemp, est, mac):
@@ -517,9 +607,8 @@ def tab_colinearidade(principal, carac, vif, mac):
                ("vif_top5_num", "Média dos 5 maiores VIF (numéricas)", vif),
                ("vif_medio_todas", "VIF médio (todas)", vif),
                ("vif_top5_todas", "Média dos 5 maiores VIF (todas)", vif)]
-    linhas = []
+    res = {}
     for col, rotulo, tab in medidas:
-        cel = []
         for exp in ["SHAP", "LIME"]:
             e2 = principal[(principal.eixo == 2) & (principal.explicador == exp)]
             pb = e2.groupby("base").spearman.mean().rename("conc").reset_index()
@@ -529,18 +618,39 @@ def tab_colinearidade(principal, carac, vif, mac):
                 rho, pv = r.statistic, r.pvalue
             else:
                 rho, pv = np.nan, np.nan
-            cel += [f(rho), "$" + valor_p(pv).replace("= ", "") + "$", str(len(pb))]
+            res[(col, exp)] = (rho, pv, len(pb))
             chave = {"corr_abs_media": "Corr", "vif_medio_num": "VifMedNum", "vif_top5_num": "VifTopNum",
                      "vif_medio_todas": "VifMedTodas", "vif_top5_todas": "VifTopTodas"}[col]
             mac[f"HTres{exp}{chave}Rho"], mac[f"HTres{exp}{chave}P"], mac[f"HTres{exp}{chave}N"] = \
                 f(rho), valor_p(pv), str(len(pb))
+    # |r| médio: medida prevista na H3 (análise principal, sem correção).
+    # VIF: análise exploratória; Holm dentro da família das quatro medidas de cada explicador,
+    # e, como verificação, na família das oito (dois explicadores juntos).
+    vifs = [m[0] for m in medidas[1:]]
+    ph = {}
+    for exp in ["SHAP", "LIME"]:
+        for col, a in zip(vifs, holm([res[(col, exp)][1] for col in vifs])):
+            ph[(col, exp)] = a
+    oito = holm([res[(col, exp)][1] for exp in ["SHAP", "LIME"] for col in vifs])
+    mac["HTresHolmOitoMin"] = valor_p(min(oito))
+    for exp in ["SHAP", "LIME"]:
+        for col, chave in [("vif_medio_num", "VifMedNum"), ("vif_top5_num", "VifTopNum"),
+                           ("vif_medio_todas", "VifMedTodas"), ("vif_top5_todas", "VifTopTodas")]:
+            mac[f"HTres{exp}{chave}PHolm"] = valor_p(ph[(col, exp)])
+    pfmt = lambda v: "$" + valor_p(v).replace("= ", "") + "$"
+    linhas = []
+    for col, rotulo, tab in medidas:
+        cel = []
+        for exp in ["SHAP", "LIME"]:
+            rho, pv, n = res[(col, exp)]
+            cel += [f(rho), pfmt(pv), pfmt(ph[(col, exp)]) if (col, exp) in ph else "--", str(n)]
         linhas.append(f"{rotulo} & " + " & ".join(cel) + r" \\")
     escrever("colinearidade.tex", "\n".join([
-        r"\begin{table}[htb]", r"\centering", r"\small",
-        r"\caption{Hipótese~3 com diferentes medidas de colinearidade: correlação de Spearman, calculada entre as bases, entre a medida e a concordância média entre modelos, com o valor $p$ e o número de bases. Numéricas: apenas \textit{features} numéricas; todas: inclui as categóricas, codificadas por \textit{one-hot encoding} sem uma das colunas.}\label{tab:colinearidade}",
-        r"\begin{tabular}{l c c c c c c}", r"\hline",
-        r" & \multicolumn{3}{c}{SHAP} & \multicolumn{3}{c}{LIME} \\",
-        r"Medida & $\rho$ & $p$ & Bases & $\rho$ & $p$ & Bases \\", r"\hline",
+        r"\begin{table}[htb]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3.5pt}",
+        r"\caption{Hipótese~3 com diferentes medidas de colinearidade: correlação de Spearman, calculada entre as bases, entre a medida e a concordância média entre modelos, com o valor $p$ e o número de bases. A primeira linha é a medida prevista na Hipótese~3; as medidas de VIF são exploratórias, e a coluna $p$ Holm traz o valor $p$ corrigido pelo método de Holm dentro das quatro medidas de cada explicador. Numéricas: apenas \textit{features} numéricas; todas: inclui as categóricas, codificadas por \textit{one-hot encoding} sem uma das colunas.}\label{tab:colinearidade}",
+        r"\begin{tabular}{l c c c c c c c c}", r"\hline",
+        r" & \multicolumn{4}{c}{SHAP} & \multicolumn{4}{c}{LIME} \\",
+        r"Medida & $\rho$ & $p$ & $p$ Holm & Bases & $\rho$ & $p$ & $p$ Holm & Bases \\", r"\hline",
         *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
 
 
@@ -757,6 +867,11 @@ def main():
     tab_desempenho(desemp, bl)
     mac = numeros(carac, desemp, principal, conc)
     tab_visao_geral(carac, desemp, conc, principal, mac)
+    coef_categoricas(conc, carac, mac)
+    tab_jaccard_k(principal, mac)
+    pa = ler_extra("mlp_parada_antecipada.csv")
+    if pa is not None:
+        mlp_parada(pa, desemp, mac)
     fidm = ler_extra("fid_mascara.csv")
     if fidm is not None:
         tab_fid_mascara(fidm, desemp, fid, mac)
