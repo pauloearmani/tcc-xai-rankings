@@ -52,7 +52,7 @@ Nazir et al. (2025) & Survey & N/A (taxonomia) & \textit{Trade-offs} (custo, fid
 \hline
 Qureshi et al. (2025) & 4 \textit{datasets} médicos tabulares & RF (primário) + 5 explicadores & 6 métricas (fidelidade, consistência, robustez, etc.) & SHAP com fidelidade perfeita no RF; nenhum método domina em todas as métricas \\
 \hline
-Sengupta et al. (2025) & 11 \textit{datasets} OpenML, MNIST, CIFAR-10, sintéticos & NN, CNN, SVM & Spearman, Kendall-$\tau$, Jaccard@$k$ & Propõe ExCIR/BlockCIR, atribuição ciente de correlação \\
+Sengupta et al. (2026) & 11 \textit{datasets} OpenML, MNIST, CIFAR-10, sintéticos & NN, CNN, SVM & Spearman, Kendall-$\tau$, Jaccard@$k$ & Propõe ExCIR/BlockCIR, atribuição ciente de correlação \\
 \hline
 \end{longtable}
 \endgroup
@@ -169,7 +169,7 @@ onde $g_i$ e $h_i$ são a primeira e a segunda derivadas da perda em relação �
 
 LightGBM \cite{Ke2017} parte de algoritmos de construção de árvores baseados em histogramas, que agrupam os valores contínuos de cada \textit{feature} em faixas discretas para acelerar a busca de divisões, e propõe duas técnicas para reduzir o custo em bases grandes. A primeira, \textit{Gradient-based One-Side Sampling} (GOSS), mantém todas as instâncias com gradiente grande, que são as mais mal ajustadas pelo modelo corrente, e amostra apenas uma fração das instâncias com gradiente pequeno, compensando essa amostragem com um peso no cálculo do ganho. A segunda, \textit{Exclusive Feature Bundling} (EFB), agrupa \textit{features} esparsas que raramente assumem valores não nulos ao mesmo tempo, reduzindo o número efetivo de \textit{features}. Na biblioteca LightGBM, as árvores crescem folha a folha, e sua complexidade é controlada pelo número máximo de folhas.
 
-Nesta monografia, XGBoost e LightGBM são tratados como dois representantes do mesmo paradigma de \textit{boosting} com árvores. Incluir ambos permite verificar se modelos da mesma família, que diferem apenas em detalhes de implementação, produzem \textit{rankings} de importância semelhantes.
+XGBoost e LightGBM são tratados, neste trabalho, como dois representantes do mesmo paradigma de \textit{boosting} com árvores. Incluir ambos permite verificar se modelos da mesma família, que diferem apenas em detalhes de implementação, produzem \textit{rankings} de importância semelhantes.
 
 \subsubsection{Perceptron de Múltiplas Camadas (MLP)} \label{subsubsec:mlp}
 

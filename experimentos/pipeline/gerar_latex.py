@@ -498,6 +498,70 @@ def tab_jaccard_k(principal, mac):
         *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
 
 
+def tab_cat_por_modelo(principal, carac, mac):
+    """SHAP x LIME por modelo, bases só numéricas x bases com categóricas
+    (Mann-Whitney por modelo, Holm nos cinco testes)."""
+    e1 = principal[(principal.eixo == 1) & (principal.par == "SHAPxLIME")]
+    cat = carac.set_index("base").n_categoricas > 0
+    res = {}
+    for m in MODELOS:
+        g = e1[e1.modelo == m].groupby("base").spearman.mean()
+        c = cat.reindex(g.index).fillna(False).astype(bool)
+        res[m] = (g[~c].mean(), int((~c).sum()), g[c].mean(), int(c.sum()), mannwhitneyu(g[c], g[~c]).pvalue)
+    ph = dict(zip(MODELOS, holm([res[m][4] for m in MODELOS])))
+    pfmt = lambda v: "$" + valor_p(v).replace("= ", "") + "$"
+    linhas = [f"{R(m)} & {f(res[m][0])} ({res[m][1]}) & {f(res[m][2])} ({res[m][3]}) & {pfmt(res[m][4])} & {pfmt(ph[m])} \\\\"
+              for m in MODELOS]
+    for m in MODELOS:
+        mac[f"CatMod{R(m)}Sem"], mac[f"CatMod{R(m)}Com"] = f(res[m][0]), f(res[m][2])
+        mac[f"CatMod{R(m)}PHolm"] = valor_p(ph[m])
+        mac[f"CatMod{R(m)}NCom"] = str(res[m][3])
+    escrever("cat_por_modelo.tex", "\n".join([
+        r"\begin{table}[htb]", r"\centering",
+        r"\caption{Concordância entre SHAP e LIME (Spearman médio entre bases) por modelo, nas bases apenas com \textit{features} numéricas e nas bases com \textit{features} categóricas, com o número de bases entre parênteses. Valor $p$ do teste de Mann-Whitney e valor $p$ corrigido pelo método de Holm para os cinco testes.}\label{tab:cat-por-modelo}",
+        r"\begin{tabular}{l c c c c}", r"\hline",
+        r"Modelo & Só numéricas & Com categóricas & $p$ & $p$ Holm \\", r"\hline",
+        *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
+
+
+def fid_padrao(fid, carac, mac):
+    """Padrão das explicações do LIME descartadas pelo filtro de R2, por base (5 modelos):
+    bases com e sem categóricas (Mann-Whitney) e características da base (Spearman, Holm)."""
+    g = fid.groupby(["base", "modelo"]).lime_frac_acima_limiar.mean().reset_index()
+    g["desc"] = g.lime_frac_acima_limiar * n_expl_bases(g.base) < 10
+    pb = g.groupby("base").desc.sum().to_frame().join(carac.set_index("base"))
+    cat = pb.n_categoricas > 0
+    mac["FidPadSem"], mac["FidPadCom"] = f(pb.desc[~cat].mean(), 1), f(pb.desc[cat].mean(), 1)
+    mac["FidPadCatP"] = valor_p(mannwhitneyu(pb.desc[cat], pb.desc[~cat]).pvalue)
+    cols = ["prop_classe_minoritaria", "n_features", "n_instancias", "n_classes"]
+    rs = [spearmanr(pb[c], pb.desc) for c in cols]
+    ph = holm([r.pvalue for r in rs])
+    mac["FidPadRho"] = f(rs[0].statistic)
+    mac["FidPadPHolm"] = valor_p(ph[0])
+
+
+def xgb_lgbm(principal, mac):
+    """Pares de árvores no eixo 2, nas bases em que os três pares têm explicação,
+    com SHAP e com LIME (o LIME explica a probabilidade nos cinco modelos)."""
+    e2 = principal[principal.eixo == 2].assign(par=lambda d: d.modelo_1 + "x" + d.modelo_2)
+    for ex in ["SHAP", "LIME"]:
+        w = e2[e2.explicador == ex].groupby(["base", "par"]).spearman.mean().unstack()
+        w = w[["XGBxLGBM", "RFxLGBM", "RFxXGB"]].dropna()
+        mac[f"XL{ex}N"] = str(len(w))
+        for par in w.columns:
+            mac[f"XL{ex}{par.replace('x', '')}"] = f(w[par].mean())
+
+
+def piso_excluidas(desemp, carac, mac):
+    """Bases excluídas pelo piso de F1: quantas, quantas multiclasse, quantas com classe minoritária < 10%."""
+    v = desemp.groupby("base").base_valida.first()
+    k = carac.set_index("base").reindex(v.index)
+    ex = k[~v]
+    mac["PisoExcl"] = str(len(ex))
+    mac["PisoExclMulti"] = str(int((ex.n_classes > 2).sum()))
+    mac["PisoExclMinor"] = str(int((ex.prop_classe_minoritaria < 0.10).sum()))
+
+
 def h1_estabilidade(conc, desemp, est, mac):
     """H1 reformulada: concordância SHAP x LIME no mesmo modelo comparada com a
     estabilidade de cada explicador entre sementes (Wilcoxon pareado por base).
@@ -627,6 +691,8 @@ def tab_colinearidade(principal, carac, vif, mac):
     # VIF: análise exploratória; Holm dentro da família das quatro medidas de cada explicador,
     # e, como verificação, na família das oito (dois explicadores juntos).
     vifs = [m[0] for m in medidas[1:]]
+    vn = vif["vif_medio_num"].replace([np.inf, -np.inf], np.nan).dropna()
+    mac["VifMedNumMin"], mac["VifMedNumMediana"], mac["VifMedNumNBases"] = f(vn.min(), 1), f(vn.median(), 1), str(len(vn))
     ph = {}
     for exp in ["SHAP", "LIME"]:
         for col, a in zip(vifs, holm([res[(col, exp)][1] for col in vifs])):
@@ -647,10 +713,10 @@ def tab_colinearidade(principal, carac, vif, mac):
         linhas.append(f"{rotulo} & " + " & ".join(cel) + r" \\")
     escrever("colinearidade.tex", "\n".join([
         r"\begin{table}[htb]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3.5pt}",
-        r"\caption{Hipótese~3 com diferentes medidas de colinearidade: correlação de Spearman, calculada entre as bases, entre a medida e a concordância média entre modelos, com o valor $p$ e o número de bases. A primeira linha é a medida prevista na Hipótese~3; as medidas de VIF são exploratórias, e a coluna $p$ Holm traz o valor $p$ corrigido pelo método de Holm dentro das quatro medidas de cada explicador. Numéricas: apenas \textit{features} numéricas; todas: inclui as categóricas, codificadas por \textit{one-hot encoding} sem uma das colunas.}\label{tab:colinearidade}",
-        r"\begin{tabular}{l c c c c c c c c}", r"\hline",
+        r"\caption{Hipótese~3 com diferentes medidas de colinearidade: correlação de Spearman ($\rho$), calculada entre as bases, entre cada medida e a concordância média entre modelos, com o valor $p$ e o número de bases. O valor $\rho$ não é o VIF, que é sempre maior ou igual a 1. A primeira linha é a medida prevista na Hipótese~3; as medidas de VIF são exploratórias, e a coluna $p$ Holm traz o valor $p$ corrigido pelo método de Holm dentro das quatro medidas de cada explicador. Numéricas: apenas \textit{features} numéricas; todas: inclui as categóricas, codificadas por \textit{one-hot encoding} sem uma das colunas.}\label{tab:colinearidade}",
+        r"\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm} c c c c c c c c}", r"\hline",
         r" & \multicolumn{4}{c}{SHAP} & \multicolumn{4}{c}{LIME} \\",
-        r"Medida & $\rho$ & $p$ & $p$ Holm & Bases & $\rho$ & $p$ & $p$ Holm & Bases \\", r"\hline",
+        r"Medida & \shortstack{$\rho$\\(Spearman)} & $p$ & \shortstack{$p$\\Holm} & Bases & \shortstack{$\rho$\\(Spearman)} & $p$ & \shortstack{$p$\\Holm} & Bases \\", r"\hline",
         *linhas, r"\hline", r"\end{tabular}", r"\fonte{Elaborada pelo autor.}", r"\end{table}", ""]))
 
 
@@ -869,6 +935,10 @@ def main():
     tab_visao_geral(carac, desemp, conc, principal, mac)
     coef_categoricas(conc, carac, mac)
     tab_jaccard_k(principal, mac)
+    tab_cat_por_modelo(principal, carac, mac)
+    fid_padrao(fid, carac, mac)
+    xgb_lgbm(principal, mac)
+    piso_excluidas(desemp, carac, mac)
     pa = ler_extra("mlp_parada_antecipada.csv")
     if pa is not None:
         mlp_parada(pa, desemp, mac)
@@ -906,7 +976,7 @@ def main():
         mac["MelhorMedia"] = f(b.melhor.mean())
         mac["BaselineMinGanho"] = f((b.melhor - b.f1_classe_majoritaria).min())
     # versões com ponto decimal, para o Abstract
-    for k in ["HDoisSHAPIntra", "HDoisSHAPEntre", "EstabSHAPArvores", "FidMaisSHAP", "FidMaisLIME", "FidMaisAleat"]:
+    for k in ["HDoisSHAPIntra", "HDoisSHAPEntre", "EstabSHAPArvores", "FidMaisSHAP", "FidMaisLIME", "FidMaisAleat", "HUmEstabSL"]:
         if k in mac:
             mac[k + "EN"] = mac[k].replace("{,}", ".").replace("$-$", "$-$")
     linhas = [f"\\newcommand{{\\res{k}}}{{{v}}}" for k, v in mac.items()]

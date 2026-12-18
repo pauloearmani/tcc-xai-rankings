@@ -1,0 +1,16 @@
+\begin{table}[htb]
+\centering
+\caption{Concordância entre SHAP e LIME (Spearman médio entre bases) por modelo, nas bases apenas com \textit{features} numéricas e nas bases com \textit{features} categóricas, com o número de bases entre parênteses. Valor $p$ do teste de Mann-Whitney e valor $p$ corrigido pelo método de Holm para os cinco testes.}\label{tab:cat-por-modelo}
+\begin{tabular}{l c c c c}
+\hline
+Modelo & Só numéricas & Com categóricas & $p$ & $p$ Holm \\
+\hline
+RL & 0{,}83 (15) & 0{,}51 (10) & $0{,}010$ & $0{,}030$ \\
+RF & 0{,}88 (19) & 0{,}65 (11) & $< 0{,}001$ & $0{,}005$ \\
+XGB & 0{,}80 (15) & 0{,}34 (4) & $0{,}004$ & $0{,}014$ \\
+LGBM & 0{,}76 (9) & 0{,}70 (4) & $0{,}260$ & $0{,}260$ \\
+MLP & 0{,}63 (15) & 0{,}37 (8) & $0{,}034$ & $0{,}067$ \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
