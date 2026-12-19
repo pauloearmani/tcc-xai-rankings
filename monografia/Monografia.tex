@@ -53,9 +53,9 @@
 
 \imprimircapa  % Capa
 \imprimirfolhaderosto % Folha de rosto
-\include{PreTextuais/FichaCatalografica}
+%\include{PreTextuais/FichaCatalografica} % Removido: ficha não obrigatória para Ciência da Computação
 %\include{PreTextuais/Errata}       % Removido: elemento opcional não utilizado.
-\include{PreTextuais/FichaAprovacao}
+\includepdf[pages=1, trim=0 28 0 28, clip]{PreTextuais/FolhaAprovacao.pdf} % folha assinada no SEI (cabeçalho e rodapé do navegador recortados)
 %\include{PreTextuais/Dedicatoria}  % Removido: elemento opcional não utilizado.
 %\include{PreTextuais/Agradecimento} % Comentado: não será usado em Monografia I.
 %\include{PreTextuais/Epigrafe}     % Removido: elemento opcional não utilizado.
